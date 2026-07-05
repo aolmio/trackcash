@@ -1,1257 +1,1201 @@
 <!DOCTYPE html>
 <html lang="en" class="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LedgerCloud — Analytics Expense Tracker</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        brand: '#0071e3',
-                        'brand-hover': '#005bb5',
-                        darkBg: '#09090b',
-                        darkCard: '#18181b',
-                        darkBorder: '#27272a',
-                    },
-                    boxShadow: {
-                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
-                        'glow': '0 0 20px rgba(0, 113, 227, 0.15)',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        :root {
-            --bg-page: #f4f4f5;
-            --bg-card: #ffffff;
-            --bg-input: #f4f4f5;
-            --text-primary: #09090b;
-            --text-secondary: #71717a;
-            --border: #e4e4e7;
-        }
-        .dark {
-            --bg-page: #09090b;
-            --bg-card: #18181b;
-            --bg-input: #27272a;
-            --text-primary: #fafafa;
-            --text-secondary: #a1a1aa;
-            --border: #27272a;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+  --paper:#EEF2EA;
+  --paper-2:#E4EADF;
+  --ink:#1B211C;
+  --ink-soft:#5B6459;
+  --ink-faint:#8A927F;
+  --rule:#C7D1BE;
+  --rule-strong:#A9B69C;
+  --forest:#1F5C3C;
+  --rust:#A63A25;
+  --brass:#8A6A22;
+  --paper-solid:#F6F8F3;
+  --radius:4px;
+  --serif:'Fraunces', serif;
+  --sans:'Inter', sans-serif;
+  --mono:'IBM Plex Mono', monospace;
+}
+html.dark{
+  --paper:#14170F;
+  --paper-2:#1B1F15;
+  --ink:#E9ECE3;
+  --ink-soft:#A2AA95;
+  --ink-faint:#6B7261;
+  --rule:#333A26;
+  --rule-strong:#454E32;
+  --forest:#5FBE86;
+  --rust:#E27B5C;
+  --brass:#D8B463;
+  --paper-solid:#191D13;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  font-family:var(--sans);
+  color:var(--ink);
+  background:var(--paper);
+  min-height:100vh;
+}
+a{color:inherit;}
+button{font-family:inherit;}
+input,select,textarea{font-family:inherit;}
+::selection{background:var(--rule-strong);}
+:focus-visible{outline:1.5px solid var(--forest); outline-offset:2px;}
 
-        body { 
-            background-color: var(--bg-page); 
-            color: var(--text-primary); 
-            -webkit-font-smoothing: antialiased;
-        }
+.flex{display:flex;}
+.flex-col{display:flex; flex-direction:column;}
+.items-center{align-items:center;}
+.items-baseline{align-items:baseline;}
+.justify-between{justify-content:space-between;}
+.wrap{flex-wrap:wrap;}
+.gap-1{gap:5px;} .gap-2{gap:8px;} .gap-3{gap:14px;} .gap-4{gap:18px;}
+.grow{flex:1 1 auto;}
+.hidden{display:none !important;}
 
-        .glass { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.wrap-page{max-width:1280px; margin:0 auto; padding:0 20px;}
+@media(min-width:640px){ .wrap-page{padding:0 28px;} }
 
-        input[type="date"]::-webkit-calendar-picker-indicator,
-        input[type="month"]::-webkit-calendar-picker-indicator,
-        input[type="week"]::-webkit-calendar-picker-indicator {
-            filter: invert(0.5);
-            cursor: pointer;
-        }
-        .dark input[type="date"]::-webkit-calendar-picker-indicator,
-        .dark input[type="month"]::-webkit-calendar-picker-indicator,
-        .dark input[type="week"]::-webkit-calendar-picker-indicator {
-            filter: invert(0.8);
-        }
+.small-caps{ font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); }
+.serif{ font-family:var(--serif); }
+.mono{ font-family:var(--mono); font-variant-numeric:tabular-nums; }
+.muted{ color:var(--ink-soft); }
+.credit{ color:var(--forest); }
+.debit{ color:var(--rust); }
+.textlink{ background:none; border:none; padding:0; cursor:pointer; font-size:13px; font-weight:600; color:var(--ink-soft); }
+.textlink:hover{ color:var(--ink); }
 
-        .field {
-            background: var(--bg-input);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            color: var(--text-primary);
-            width: 100%;
-            padding: 10px 14px;
-            font-size: 14px;
-            transition: all 0.2s ease;
-        }
-        .field:focus {
-            outline: none;
-            border-color: #0071e3;
-            box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.15);
-            background: var(--bg-card);
-        }
+.field{
+  width:100%;
+  background:var(--paper-solid);
+  border:1px solid var(--rule-strong);
+  border-radius:var(--radius);
+  color:var(--ink);
+  padding:10px 12px;
+  font-size:14px;
+  font-weight:500;
+}
+.field:focus{ outline:none; border-color:var(--forest); }
+label.field-label{ display:block; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:6px; }
 
-        .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 24px;
-            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03);
-            transition: border-color 0.3s ease;
-        }
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  font-weight:700; font-size:13.5px; cursor:pointer; border:1px solid transparent;
+  border-radius:var(--radius); padding:11px 18px;
+}
+.btn-primary{ background:var(--forest); color:#F3F7EF; }
+.btn-primary:disabled{ opacity:.5; cursor:not-allowed; }
+.btn-outline{ background:transparent; color:var(--ink); border-color:var(--rule-strong); }
 
-        .btn-primary {
-            background: #0071e3;
-            color: white;
-            border-radius: 12px;
-            padding: 10px 16px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 2px 10px rgba(0, 113, 227, 0.2);
-        }
-        .btn-primary:hover { background: #005bb5; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0, 113, 227, 0.3); }
-        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.section{ border-top:1px solid var(--rule); padding-top:16px; }
+.subsection{ border-top:1px dashed var(--rule); padding-top:18px; margin-top:24px; }
+.section-title{ font-family:var(--serif); font-weight:600; font-size:16px; margin:0; }
 
-        .btn-secondary {
-            background: var(--bg-input);
-            color: var(--text-primary);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 10px 16px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .btn-secondary:hover { background: var(--border); }
+#toast{
+  position:fixed; top:0; left:0; right:0; z-index:200;
+  display:flex; justify-content:center;
+  transform:translateY(-100%); transition:transform .25s ease;
+}
+#toast.show{ transform:translateY(0); }
+#toast .bar{
+  background:var(--ink); color:var(--paper); font-weight:600; font-size:13px;
+  padding:11px 22px; width:100%; text-align:center;
+}
+html.dark #toast .bar{ background:#DEE3D3; color:#14170F; }
 
-        .empty-chart::after {
-            content: "No data available";
-            position: absolute; inset: 0;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 13px; font-weight: 500; color: var(--text-secondary);
-            background: rgba(255,255,255,0.7); z-index: 10; border-radius: 16px;
-            backdrop-filter: blur(2px);
-        }
-        .dark .empty-chart::after { background: rgba(24,24,27,0.7); }
+header{ border-bottom:1px solid var(--rule); }
+.brand-word{ font-family:var(--serif); font-style:italic; font-weight:600; font-size:21px; }
+.hairline-select{
+  appearance:none; -webkit-appearance:none; background:transparent; border:none;
+  border-bottom:1px solid var(--rule-strong); color:var(--forest); font-weight:700; font-size:13px;
+  padding:2px 14px 4px 0; cursor:pointer;
+}
+html.dark .hairline-select{ color:var(--brass); }
 
-        .scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-        .scroll::-webkit-scrollbar-track { background: transparent; }
-        .scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+.pop{
+  position:absolute; top:calc(100% + 12px); right:0; width:280px; max-width:88vw;
+  background:var(--paper-solid); border:1px solid var(--rule-strong); padding:20px; z-index:80;
+  opacity:0; pointer-events:none; transform:translateY(-4px);
+  transition:opacity .14s ease, transform .14s ease;
+}
+.pop.open{ opacity:1; pointer-events:auto; transform:translateY(0); }
 
-        #ledgerBody tr { border-bottom: 1px solid var(--border); transition: background 0.15s ease; }
-        #ledgerBody tr:hover { background: var(--bg-input); }
-        #ledgerBody tr:last-child { border-bottom: none; }
+.range-row{ display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; font-size:13.5px; font-weight:600; color:var(--ink-faint); }
+.range-row button{ background:none; border:none; padding:0; cursor:pointer; font:inherit; color:var(--ink-faint); }
+.range-row button.active{ color:var(--forest); text-decoration:underline; text-underline-offset:4px; }
+html.dark .range-row button.active{ color:var(--brass); }
+.range-row .sep{ color:var(--rule-strong); }
 
-        .type-active { background: var(--bg-card); box-shadow: 0 2px 8px rgba(0,0,0,0.06); color: var(--text-primary); font-weight: 600; border: 1px solid var(--border); }
+.top-row{ display:flex; flex-wrap:wrap; gap:18px 44px; align-items:center; }
+.range-block{ flex:1 1 240px; }
+.stat-strip{ display:grid; grid-template-columns:1fr 1fr; flex:2 1 420px; }
+@media(min-width:700px){ .stat-strip{ grid-template-columns:repeat(4,1fr); } }
+.stat-cell{ padding:2px 16px; border-right:1px solid var(--rule); }
+.stat-cell:first-child{ padding-left:0; }
+.stat-cell:nth-child(2n){ border-right:none; }
+@media(min-width:700px){ .stat-cell:nth-child(2n){ border-right:1px solid var(--rule); } .stat-cell:last-child{ border-right:none; } }
+.stat-figure{ font-family:var(--mono); font-weight:700; font-size:clamp(17px,3.4vw,22px); margin-top:4px; }
 
-        .progress-bar { height: 8px; background: var(--bg-input); border-radius: 100px; overflow: hidden; }
-        .progress-fill { height: 100%; border-radius: 100px; transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); }
+.chart-cols{ display:grid; grid-template-columns:1fr; gap:24px; }
+@media(min-width:900px){ .chart-cols{ grid-template-columns:1.6fr 1fr; } }
+.chart-box{ position:relative; height:210px; margin-top:12px; }
+.empty-note{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--ink-faint); text-align:center; }
 
-        .header-glass {
-            background: rgba(244, 244, 245, 0.85);
-            border-bottom: 1px solid var(--border);
-        }
-        .dark .header-glass { background: rgba(9, 9, 11, 0.85); }
-    </style>
+.analysis-cols{ display:grid; grid-template-columns:1fr; gap:24px; }
+@media(min-width:900px){ .analysis-cols{ grid-template-columns:1fr 1fr; } }
+.cat-line{ display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--rule); font-size:13px; }
+.cat-line:last-child{ border-bottom:none; }
+.dot{ width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.cat-line .name{ flex:1; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.insight-line{ display:flex; gap:12px; padding:8px 0; border-bottom:1px solid var(--rule); font-size:12.5px; line-height:1.45; }
+.insight-line:last-child{ border-bottom:none; }
+.insight-line .idx{ font-family:var(--mono); color:var(--ink-faint); flex-shrink:0; }
+
+.workspace{ display:grid; grid-template-columns:1fr; gap:24px; }
+@media(min-width:960px){ .workspace{ grid-template-columns:280px 1fr; } }
+
+.form-panel{ border:1px solid var(--rule-strong); padding:18px; align-self:start; }
+.type-toggle{ display:flex; border:1px solid var(--rule-strong); }
+.type-toggle button{ flex:1; border:none; background:transparent; padding:10px; font-weight:700; font-size:13px; color:var(--ink-soft); cursor:pointer; }
+.type-toggle button + button{ border-left:1px solid var(--rule-strong); }
+.type-toggle button.active{ background:var(--ink); color:var(--paper); }
+
+.ledger-toolbar{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; justify-content:space-between; padding-bottom:12px; border-bottom:1px solid var(--rule-strong); margin-bottom:2px; }
+.ledger-actions{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+
+.ledger-head{
+  display:none;
+  padding:8px 0; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint);
+  border-bottom:1px solid var(--rule-strong);
+  grid-template-columns:22px 84px 140px 1fr 100px 120px 84px; gap:10px; align-items:center;
+}
+@media(min-width:860px){ .ledger-head{ display:grid; } }
+
+.ledger-body{ max-height:700px; overflow-y:auto; }
+
+.ledger-row{
+  display:grid;
+  grid-template-columns:18px 1fr auto;
+  grid-template-areas:
+    "check category amount"
+    "check date amount"
+    "desc desc desc"
+    "actions actions actions";
+  gap:3px 10px;
+  padding:10px 0;
+  border-bottom:1px solid var(--rule);
+  align-items:center;
+}
+.ledger-row .c-check{ grid-area:check; align-self:start; margin-top:3px; }
+.ledger-row .c-category{ grid-area:category; display:flex; align-items:center; gap:8px; font-weight:600; font-size:13.5px; }
+.ledger-row .c-date{ grid-area:date; font-size:11.5px; color:var(--ink-soft); font-weight:600; }
+.ledger-row .c-desc{ grid-area:desc; font-size:12px; color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ledger-row .c-src{ display:none; }
+.ledger-row .c-amount{ grid-area:amount; text-align:right; font-size:14px; font-family:var(--mono); font-weight:600; }
+.ledger-row .c-actions{ grid-area:actions; display:flex; gap:16px; margin-top:4px; }
+.ledger-row .c-actions:empty{ display:none; margin:0; }
+
+@media(min-width:860px){
+  .ledger-row{
+    grid-template-columns:22px 84px 140px 1fr 100px 120px 84px;
+    grid-template-areas:"check date category desc src amount actions";
+    padding:9px 0; gap:10px;
+  }
+  .ledger-row .c-src{ display:block; grid-area:src; text-align:right; font-size:12px; color:var(--ink-soft); font-family:var(--mono); }
+  .ledger-row .c-actions{ margin-top:0; justify-content:center; }
+}
+
+.pager{ padding-top:12px; margin-top:2px; display:flex; align-items:center; justify-content:space-between; }
+
+.modal-scrim{ position:fixed; inset:0; background:rgba(15,18,12,.5); display:flex; align-items:center; justify-content:center; z-index:100; padding:20px; }
+.modal-box{ background:var(--paper-solid); border:1px solid var(--rule-strong); border-top:3px solid var(--forest); max-width:380px; width:100%; padding:30px 28px; }
+
+.fab{
+  display:none; position:fixed; right:20px; bottom:24px; z-index:70;
+  width:52px; height:52px; background:var(--forest); color:#F3F7EF;
+  align-items:center; justify-content:center; border:none; cursor:pointer; font-size:26px; font-weight:400; line-height:1;
+}
+.sheet-scrim{ display:none; position:fixed; inset:0; background:rgba(15,18,12,.45); z-index:59; }
+.sheet-scrim.show{ display:block; }
+
+@media(max-width:959px){
+  .fab{ display:flex; }
+  .form-panel{
+    position:fixed; left:0; right:0; bottom:0; z-index:65;
+    max-height:88vh; overflow-y:auto; border-bottom:none;
+    transform:translateY(105%); transition:transform .3s ease;
+    padding-bottom:calc(24px + env(safe-area-inset-bottom));
+    background:var(--paper-solid);
+  }
+  .form-panel.open{ transform:translateY(0); }
+}
+
+.foot{ text-align:center; padding:28px 0 12px; font-size:12px; color:var(--ink-faint); }
+input[type="checkbox"]{ width:15px; height:15px; accent-color:var(--forest); cursor:pointer; }
+</style>
 </head>
-<body class="transition-colors duration-300">
+<body>
 
-    <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] opacity-0 pointer-events-none translate-y-4 transition-all duration-300 ease-out">
-        <div class="bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-6 py-3.5 rounded-full shadow-2xl text-sm font-semibold whitespace-nowrap flex items-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span id="toastMsg"></span>
-        </div>
+<div id="toast"><div class="bar"><span id="toastMsg"></span></div></div>
+
+<div id="vaultModal" class="modal-scrim">
+  <div id="unlockState" class="modal-box hidden">
+    <h2 class="serif" style="font-size:22px;margin:0 0 8px;">Ledger is locked</h2>
+    <p class="muted" style="font-size:13px;line-height:1.5;margin:0 0 22px;">Enter your master passcode to decrypt the connection to your cashbook.</p>
+    <input type="password" id="vaultPasscode" class="field" style="margin-bottom:14px;" placeholder="Passcode" onkeydown="if(event.key==='Enter') unlockVault()">
+    <button onclick="unlockVault()" class="btn btn-primary" style="width:100%;">Unlock</button>
+    <button onclick="resetVault()" class="textlink" style="color:var(--rust); margin-top:16px;">Forget saved credentials</button>
+  </div>
+  <div id="setupState" class="modal-box hidden">
+    <h2 class="serif" style="font-size:22px;margin:0 0 8px;">Set up your ledger</h2>
+    <p class="muted" style="font-size:12.5px;line-height:1.5;margin:0 0 20px;">Connect your Supabase project. Credentials stay on this device, encrypted with AES-256.</p>
+    <div class="flex-col gap-2">
+      <div><label class="field-label">Project URL</label><input type="text" id="setupUrl" class="field" placeholder="https://xyz.supabase.co"></div>
+      <div><label class="field-label">Anon key</label><input type="password" id="setupKey" class="field"></div>
+      <div><label class="field-label">Master passcode</label><input type="password" id="setupPasscode" class="field"></div>
+      <button onclick="setupVault()" class="btn btn-primary" style="width:100%;margin-top:8px;">Encrypt and connect</button>
     </div>
+  </div>
+</div>
 
-    <div id="vaultModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 px-4 transition-opacity duration-300">
-        <div id="unlockState" class="hidden bg-white dark:bg-zinc-900 p-8 rounded-[2rem] max-w-sm w-full shadow-2xl border border-zinc-200 dark:border-zinc-800 text-center relative overflow-hidden">
-            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-indigo-500"></div>
-            <div class="w-16 h-16 bg-blue-50 dark:bg-blue-500/10 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm">
-                <svg class="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-            </div>
-            <h2 class="text-2xl font-bold tracking-tight mb-2">Vault Locked</h2>
-            <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-8">Enter your master passcode to decrypt your connection.</p>
-            <input type="password" id="vaultPasscode" class="field text-center tracking-[0.3em] text-lg mb-6 py-3" placeholder="••••••••" onkeydown="if(event.key==='Enter') unlockVault()">
-            <button onclick="unlockVault()" class="btn-primary w-full py-3 text-base">Decrypt & Connect</button>
-            <button onclick="resetVault()" class="text-xs text-red-500 mt-6 hover:text-red-600 font-medium transition-colors">Reset Credentials</button>
-        </div>
-        <div id="setupState" class="hidden bg-white dark:bg-zinc-900 p-8 rounded-[2rem] max-w-sm w-full shadow-2xl border border-zinc-200 dark:border-zinc-800 relative overflow-hidden">
-            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-indigo-500"></div>
-            <h2 class="text-2xl font-bold tracking-tight mb-2">Setup LedgerCloud</h2>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-6 leading-relaxed">Securely connect your Supabase instance. Credentials are encrypted locally using AES-256.</p>
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Project URL</label>
-                    <input type="text" id="setupUrl" class="field" placeholder="https://xyz.supabase.co">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Anon Key</label>
-                    <input type="password" id="setupKey" class="field" placeholder="eyJhbGciOiJIUzI1Ni...">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Master Passcode</label>
-                    <input type="password" id="setupPasscode" class="field" placeholder="Create a strong passcode">
-                </div>
-                <button onclick="setupVault()" class="btn-primary w-full mt-4 py-3">Encrypt & Save</button>
-            </div>
-        </div>
+<header>
+  <div class="wrap-page flex items-center justify-between" style="height:54px;">
+    <div class="flex items-center gap-3">
+      <span class="brand-word">Ledger</span>
+      <span id="syncBadge" class="muted hidden" style="font-size:12px;font-weight:600;">— <span id="syncBadgeText">not synced</span></span>
     </div>
-
-    <header class="sticky top-0 z-40 w-full header-glass glass">
-        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-md">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                </div>
-                <span class="text-lg font-bold tracking-tight hidden sm:block">LedgerCloud</span>
-                <span id="syncBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Not Synced
-                </span>
-            </div>
-
-            <div class="flex items-center gap-3">
-                <div class="relative flex items-center bg-zinc-100 dark:bg-zinc-800/50 rounded-xl p-1 border border-zinc-200 dark:border-zinc-700/50">
-                    <select id="globalCurrencySelect" onchange="handleGlobalCurrencyChange()" class="bg-transparent text-sm font-bold py-1.5 pl-3 pr-2 border-none outline-none cursor-pointer text-blue-600 dark:text-blue-400 appearance-none">
-                        <option value="USD" class="text-black dark:text-white">USD ($)</option>
-                        <option value="MMK" class="text-black dark:text-white">MMK (Ks)</option>
-                        <option value="THB" class="text-black dark:text-white">THB (฿)</option>
-                        <option value="CNY" class="text-black dark:text-white">CNY (¥)</option>
-                    </select>
-                    <div class="w-px h-4 bg-zinc-300 dark:bg-zinc-600 mx-1"></div>
-                    <button id="fxSettingsBtn" onclick="toggleFxSettings()" class="p-1.5 rounded-lg text-zinc-500 hover:text-blue-600 hover:bg-white dark:hover:bg-zinc-700 transition-all" title="Market Rates">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    </button>
-
-                    <div id="fxSettingsDropdown" class="absolute top-full right-0 mt-3 w-80 bg-white dark:bg-zinc-900 p-6 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 z-50 opacity-0 pointer-events-none scale-95 origin-top-right transition-all duration-200 ease-out">
-                        <div class="flex items-center justify-between mb-5">
-                            <h4 class="text-sm font-bold">Exchange Calibration</h4>
-                            <span class="px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-bold">Base: USD</span>
-                        </div>
-                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-5">Set your rates. USD/THB rate calculates automatically in the background.</p>
-                        
-                        <div class="space-y-4">
-                            <div>
-                                <label class="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">1 USD equals</label>
-                                <div class="relative">
-                                    <input type="number" id="inputCustomMMK" class="field pr-14 text-blue-600 dark:text-blue-400 font-bold bg-zinc-50 dark:bg-zinc-800/50" placeholder="e.g. 3500">
-                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-400">MMK</span>
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">1 THB equals</label>
-                                <div class="relative">
-                                    <input type="number" id="inputCustomTHB_MMK" class="field pr-14 text-blue-600 dark:text-blue-400 font-bold bg-zinc-50 dark:bg-zinc-800/50" placeholder="e.g. 100">
-                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-400">MMK</span>
-                                </div>
-                            </div>
-                            
-                            <div id="derivedRateDisplay" class="bg-zinc-50 dark:bg-zinc-800/50 rounded-xl p-3 text-xs text-zinc-600 dark:text-zinc-300 border border-zinc-100 dark:border-zinc-700/50 text-center"></div>
-                        </div>
-                        
-                        <div class="flex gap-2 mt-5">
-                            <button onclick="resetFxRates()" class="btn-secondary flex-1 py-2 text-xs">Reset</button>
-                            <button onclick="applyFxRates()" class="btn-primary flex-1 py-2 text-xs">Apply Rates</button>
-                        </div>
-                    </div>
-                </div>
-
-                <button id="adminStatusBtn" onclick="lockAdminSession()" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-colors text-sm font-semibold">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>
-                    <span>Admin</span>
-                </button>
-
-                <button onclick="toggleTheme()" class="w-9 h-9 flex items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors border border-zinc-200 dark:border-zinc-700">
-                    <svg id="themeIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"></svg>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <main class="max-w-[1400px] mx-auto px-4 sm:px-6 mt-6 space-y-6 pb-12">
-
-        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-white dark:bg-zinc-900 p-4 sm:p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
+    <div class="flex items-center gap-3">
+      <select id="globalCurrencySelect" onchange="handleGlobalCurrencyChange()" class="hairline-select">
+        <option value="USD">USD</option>
+        <option value="MMK">MMK</option>
+        <option value="THB">THB</option>
+        <option value="CNY">CNY</option>
+      </select>
+      <div style="position:relative;">
+        <button id="fxSettingsBtn" onclick="toggleFxSettings()" class="textlink">rates</button>
+        <div id="fxSettingsDropdown" class="pop">
+          <p class="small-caps" style="margin:0 0 14px;">Exchange rates, base USD</p>
+          <div class="flex-col gap-2">
             <div>
-                <p class="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Time Horizon</p>
-                <h2 id="activeRangeDisplayTitle" class="text-lg font-bold text-blue-600 dark:text-blue-400">Loading…</h2>
+              <label class="field-label">1 USD equals (MMK)</label>
+              <input type="number" id="inputCustomMMK" class="field" placeholder="e.g. 3500">
             </div>
-            <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
-                <div id="granularTimeInputsWrapper" class="flex items-center gap-2">
-                    <input type="week" id="pickerSpecificWeek" onchange="executeDataPipelineFilter()" class="hidden field py-2 px-3 text-sm font-medium w-auto">
-                    <input type="month" id="pickerSpecificMonth" onchange="executeDataPipelineFilter()" class="hidden field py-2 px-3 text-sm font-medium w-auto">
-                    <select id="pickerSpecificYear" onchange="executeDataPipelineFilter()" class="hidden field py-2 px-3 text-sm font-medium w-auto cursor-pointer"></select>
-                    <div id="pickerCustomRange" class="hidden flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 p-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700">
-                        <input type="date" id="customRangeStart" onchange="executeDataPipelineFilter()" class="bg-white dark:bg-zinc-900 py-1.5 px-2 rounded-lg border-none outline-none text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                        <span class="text-xs font-bold text-zinc-400">TO</span>
-                        <input type="date" id="customRangeEnd" onchange="executeDataPipelineFilter()" class="bg-white dark:bg-zinc-900 py-1.5 px-2 rounded-lg border-none outline-none text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                    </div>
-                </div>
-                <select id="primaryTimeframeSelector" onchange="handlePrimaryTimeframeChange()" class="field py-2 px-4 text-sm font-bold cursor-pointer w-full md:w-auto bg-zinc-50 dark:bg-zinc-800/50">
-                    <optgroup label="Presets">
-                        <option value="current-week">Current Week</option>
-                        <option value="current-month" selected>Current Month</option>
-                        <option value="current-year">Current Year</option>
-                        <option value="all-time">All Time</option>
-                    </optgroup>
-                    <optgroup label="Custom Ranges">
-                        <option value="specific-week">Pick Week…</option>
-                        <option value="specific-month">Pick Month…</option>
-                        <option value="specific-year">Pick Year…</option>
-                        <option value="custom-range">Custom Dates…</option>
-                    </optgroup>
-                </select>
+            <div>
+              <label class="field-label">1 THB equals (MMK)</label>
+              <input type="number" id="inputCustomTHB_MMK" class="field" placeholder="e.g. 100">
             </div>
+            <p id="derivedRateDisplay" class="muted" style="font-size:12px;margin:6px 0 0;"></p>
+          </div>
+          <div class="flex gap-3" style="margin-top:16px;">
+            <button onclick="resetFxRates()" class="textlink">reset</button>
+            <button onclick="applyFxRates()" class="textlink" style="color:var(--forest);">apply</button>
+          </div>
+        </div>
+      </div>
+      <button id="adminStatusBtn" onclick="lockAdminSession()" class="textlink hidden"></button>
+      <button id="themeToggleBtn" onclick="toggleTheme()" class="textlink"></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap-page" style="margin-top:20px; padding-bottom:90px;">
+  <div class="flex-col gap-4">
+
+    <div class="top-row">
+      <div class="flex-col gap-1 range-block">
+        <h2 id="activeRangeDisplayTitle" class="serif" style="font-size:20px; margin:0;">Loading</h2>
+        <div class="range-row" id="quickTabs">
+          <button data-mode="current-week" onclick="quickSetTimeframe('current-week')">Week</button>
+          <span class="sep">/</span>
+          <button data-mode="current-month" onclick="quickSetTimeframe('current-month')" class="active">Month</button>
+          <span class="sep">/</span>
+          <button data-mode="current-year" onclick="quickSetTimeframe('current-year')">Year</button>
+          <span class="sep">/</span>
+          <button data-mode="all-time" onclick="quickSetTimeframe('all-time')">All time</button>
+          <span class="sep">/</span>
+          <select id="primaryTimeframeSelector" onchange="handlePrimaryTimeframeChange()" class="hairline-select" style="font-size:13px;">
+            <optgroup label="Presets">
+              <option value="current-week">Current week</option>
+              <option value="current-month" selected>Current month</option>
+              <option value="current-year">Current year</option>
+              <option value="all-time">All time</option>
+            </optgroup>
+            <optgroup label="Specific range">
+              <option value="specific-week">Pick week</option>
+              <option value="specific-month">Pick month</option>
+              <option value="specific-year">Pick year</option>
+              <option value="custom-range">Custom dates</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="flex items-center gap-3 wrap" id="granularTimeInputsWrapper">
+          <input type="week" id="pickerSpecificWeek" onchange="executeDataPipelineFilter()" class="hidden field" style="width:auto;">
+          <input type="month" id="pickerSpecificMonth" onchange="executeDataPipelineFilter()" class="hidden field" style="width:auto;">
+          <select id="pickerSpecificYear" onchange="executeDataPipelineFilter()" class="hidden field" style="width:auto;"></select>
+          <div id="pickerCustomRange" class="hidden flex items-center gap-2">
+            <input type="date" id="customRangeStart" onchange="executeDataPipelineFilter()" class="field" style="width:auto;">
+            <span class="muted" style="font-size:12px;">to</span>
+            <input type="date" id="customRangeEnd" onchange="executeDataPipelineFilter()" class="field" style="width:auto;">
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-cell">
+          <p class="small-caps" style="margin:0;">Income</p>
+          <h3 id="statIncome" class="stat-figure credit">0.00</h3>
+        </div>
+        <div class="stat-cell">
+          <p class="small-caps" style="margin:0;">Expenses</p>
+          <h3 id="statExpense" class="stat-figure debit">0.00</h3>
+        </div>
+        <div class="stat-cell">
+          <p class="small-caps" style="margin:0;">Net flow</p>
+          <h3 id="statNetFlow" class="stat-figure">0.00</h3>
+        </div>
+        <div class="stat-cell">
+          <p class="small-caps" style="margin:0;">Projected</p>
+          <h3 id="statForecast" class="stat-figure muted">0.00</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="section chart-cols">
+      <div>
+        <div class="flex items-baseline justify-between">
+          <h4 class="section-title">Cashflow timeline</h4>
+          <span id="chartSecondaryUnitLabel" class="mono muted" style="font-size:12px;">USD</span>
+        </div>
+        <div id="lineChartContainer" class="chart-box"><canvas id="lineChart"></canvas></div>
+      </div>
+      <div>
+        <h4 class="section-title">Spending split</h4>
+        <div id="pieChartContainer" class="chart-box"><canvas id="pieChart"></canvas></div>
+      </div>
+
+      <div class="subsection" style="grid-column:1/-1; margin-top:0;">
+        <div class="analysis-cols">
+          <div>
+            <h4 class="section-title" style="margin-bottom:10px;">Category breakdown</h4>
+            <div id="categoryDistributionWidget" style="max-height:230px; overflow-y:auto;"></div>
+          </div>
+          <div>
+            <h4 class="section-title" style="margin-bottom:10px;">Notes on this period</h4>
+            <div id="insightsPanel" style="max-height:230px; overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section workspace">
+      <div id="formContainer" class="form-panel">
+        <div class="flex items-center justify-between" style="margin-bottom:18px;">
+          <h4 id="formTitle" class="section-title">Add transaction</h4>
+          <button onclick="closeFormSheet()" class="textlink" style="display:none;" id="sheetCloseBtn">close</button>
+        </div>
+        <form id="expenseForm" onsubmit="handleFormSubmit(event)" class="flex-col gap-3">
+          <input type="hidden" id="editId">
+          <div class="type-toggle">
+            <button type="button" id="typeBtnExpense" onclick="setFormType('expense')" class="active">Expense</button>
+            <button type="button" id="typeBtnIncome" onclick="setFormType('income')">Income</button>
+          </div>
+          <input type="hidden" id="expType" value="expense">
+          <div>
+            <label class="field-label">Amount</label>
+            <div class="flex gap-2">
+              <input type="number" step="0.01" id="expAmount" required class="field mono" style="font-size:16px;font-weight:700;" placeholder="0.00">
+              <select id="expCurrency" required class="field" style="width:92px;flex-shrink:0;font-weight:700;">
+                <option value="USD">USD</option>
+                <option value="MMK">MMK</option>
+                <option value="THB">THB</option>
+                <option value="CNY">CNY</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between" style="margin-bottom:6px;">
+              <label class="field-label" style="margin:0;">Category</label>
+              <button type="button" onclick="manageCategories()" class="textlink" style="font-size:11px;">edit list</button>
+            </div>
+            <select id="expCategory" required class="field"></select>
+          </div>
+          <div>
+            <label class="field-label">Date</label>
+            <input type="date" id="expDate" required class="field">
+          </div>
+          <div>
+            <label class="field-label">Description</label>
+            <input type="text" id="expDesc" class="field" placeholder="What was this for">
+          </div>
+          <div class="flex gap-3" style="padding-top:4px;">
+            <button type="button" id="cancelEditBtn" onclick="resetForm()" class="btn btn-outline hidden" style="flex:0 0 33%;">Cancel</button>
+            <button type="submit" id="submitFormBtn" class="btn btn-primary" style="flex:1;">Save</button>
+          </div>
+        </form>
+      </div>
+
+      <div>
+        <div class="ledger-toolbar">
+          <div class="flex items-center gap-3">
+            <h4 class="section-title">Ledger</h4>
+            <button id="bulkDeleteBtn" onclick="handleBulkDelete()" class="textlink hidden" style="color:var(--rust);">delete selected (<span id="bulkSelectCount">0</span>)</button>
+          </div>
+          <div class="ledger-actions">
+            <input type="text" id="searchInput" onkeyup="filterLedger(this.value)" placeholder="Search" class="field" style="width:160px;">
+            <button onclick="exportData('json')" class="textlink">export json</button>
+            <button onclick="exportData('csv')" class="textlink">export csv</button>
+            <label class="textlink" style="cursor:pointer;">import
+              <input type="file" id="importFile" accept=".json,.csv" onchange="importData(event)" class="hidden">
+            </label>
+          </div>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            <div class="card p-5 relative overflow-hidden group">
-                <div class="absolute -right-6 -top-6 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-all"></div>
-                <div class="flex items-center justify-between mb-3">
-                    <p class="text-xs font-bold text-zinc-500 uppercase tracking-wider">Income</p>
-                    <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M7 17L17 7M17 7H8M17 7V16"/></svg>
-                    </div>
-                </div>
-                <h3 id="statIncome" class="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 tracking-tight">$0.00</h3>
-            </div>
-            <div class="card p-5 relative overflow-hidden group">
-                <div class="absolute -right-6 -top-6 w-24 h-24 bg-rose-500/10 rounded-full blur-2xl group-hover:bg-rose-500/20 transition-all"></div>
-                <div class="flex items-center justify-between mb-3">
-                    <p class="text-xs font-bold text-zinc-500 uppercase tracking-wider">Expenses</p>
-                    <div class="w-8 h-8 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 7L7 17M7 17H16M7 17V8"/></svg>
-                    </div>
-                </div>
-                <h3 id="statExpense" class="text-2xl sm:text-3xl font-bold text-rose-600 dark:text-rose-400 tracking-tight">$0.00</h3>
-            </div>
-            <div class="card p-5 relative overflow-hidden group">
-                <div class="absolute -right-6 -top-6 w-24 h-24 bg-blue-500/10 rounded-full blur-2xl group-hover:bg-blue-500/20 transition-all"></div>
-                <div class="flex items-center justify-between mb-3">
-                    <p class="text-xs font-bold text-zinc-500 uppercase tracking-wider">Net Flow</p>
-                    <div class="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-                    </div>
-                </div>
-                <h3 id="statNetFlow" class="text-2xl sm:text-3xl font-bold tracking-tight">$0.00</h3>
-            </div>
-            <div class="card p-5 relative overflow-hidden group">
-                <div class="absolute -right-6 -top-6 w-24 h-24 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/20 transition-all"></div>
-                <div class="flex items-center justify-between mb-3">
-                    <p class="text-xs font-bold text-zinc-500 uppercase tracking-wider">Proj. Spend</p>
-                    <div class="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                    </div>
-                </div>
-                <h3 id="statForecast" class="text-2xl sm:text-3xl font-bold text-indigo-600 dark:text-indigo-400 tracking-tight">$0.00</h3>
-            </div>
+        <div class="ledger-head">
+          <span><input type="checkbox" id="masterCheckbox" onclick="toggleSelectAllRows(this)"></span>
+          <span>Date</span>
+          <span>Category</span>
+          <span>Description</span>
+          <span style="text-align:right;">Source</span>
+          <span style="text-align:right;" id="thGlobalAmountLabel">Converted</span>
+          <span style="text-align:center;" class="admin-element">Actions</span>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="card p-6 lg:col-span-8 flex flex-col">
-                <div class="flex items-center justify-between mb-6">
-                    <h4 class="text-base font-bold tracking-tight">Cashflow Timeline</h4>
-                    <span class="px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-bold" id="chartSecondaryUnitLabel">USD</span>
-                </div>
-                <div id="lineChartContainer" class="flex-1 min-h-[260px] relative w-full rounded-xl overflow-hidden">
-                    <canvas id="lineChart"></canvas>
-                </div>
-            </div>
-            <div class="card p-6 lg:col-span-4 flex flex-col">
-                <h4 class="text-base font-bold tracking-tight mb-6">Spending Split</h4>
-                <div id="pieChartContainer" class="flex-1 min-h-[260px] relative w-full flex justify-center items-center">
-                    <canvas id="pieChart"></canvas>
-                </div>
-            </div>
+        <div class="ledger-body" id="ledgerBody"></div>
+
+        <div class="pager">
+          <span id="paginationInfo" class="small-caps">0 entries</span>
+          <div class="flex gap-3">
+            <button onclick="changePage(-1)" id="btnPrevPage" class="textlink">previous</button>
+            <button onclick="changePage(1)" id="btnNextPage" class="textlink">next</button>
+          </div>
         </div>
+      </div>
+    </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="card p-6">
-                <div class="flex items-center justify-between mb-5">
-                    <h4 class="text-sm font-bold tracking-tight">Category Breakdown</h4>
-                    <span class="text-xs text-zinc-400 font-medium">Ranked by volume</span>
-                </div>
-                <div id="categoryDistributionWidget" class="space-y-4 max-h-60 overflow-y-auto scroll pr-2"></div>
-            </div>
-            <div class="card p-6">
-                <h4 class="text-sm font-bold tracking-tight mb-5">Smart Insights</h4>
-                <div id="insightsPanel" class="space-y-3 max-h-60 overflow-y-auto scroll pr-2"></div>
-            </div>
+    <p class="foot">Ledger. Your books, your keys. Data lives in your own Supabase project.</p>
+  </div>
+</main>
+
+<div id="sheetScrim" class="sheet-scrim" onclick="closeFormSheet()"></div>
+<button id="fab" class="fab hidden" onclick="openFormSheet()">+</button>
+
+<script>
+let _sb = null;
+let _data = [];
+let _activeWorkspaceData = [];
+let _filteredData = [];
+let _categories = ['Food & Dining', 'Housing', 'Utilities', 'Transportation', 'Entertainment', 'Healthcare', 'Salary', 'Investments'];
+let _isAdminMode = true;
+let _masterPasscode = '';
+let lineChartInstance = null;
+let pieChartInstance = null;
+let _currentPage = 1;
+const _pageSize = 10;
+
+const _defaultFxRates = { USD: 1, MMK: 3500, THB: 35, CNY: 7.2 };
+let _fxRates = { ..._defaultFxRates };
+let _globalDisplayCurrency = 'USD';
+
+const PALETTE = ['#1F5C3C','#8A6A22','#A63A25','#4F7A8C','#7A5C99','#C97A3D','#5B7A3F','#2E5266'];
+
+document.getElementById('expDate').valueAsDate = new Date();
+
+window.addEventListener('DOMContentLoaded', () => {
+  initTheme();
+  loadCategories();
+  loadFxRates();
+  populateSpecificYearDropdownOptions();
+  if (localStorage.getItem('lc_vault')) {
+    document.getElementById('unlockState').classList.remove('hidden');
+  } else {
+    document.getElementById('setupState').classList.remove('hidden');
+  }
+  populateCategories();
+  initializeDefaultPickerValues();
+});
+
+function showToast(msg, duration = 3000) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), duration);
+}
+
+function loadFxRates() {
+  const saved = localStorage.getItem('lc_fxRates');
+  if (saved) {
+    try { _fxRates = { ..._defaultFxRates, ...JSON.parse(saved) }; } catch(e) {}
+  }
+  document.getElementById('inputCustomMMK').value = _fxRates.MMK;
+  const thbToMmk = (_fxRates.MMK / _fxRates.THB).toFixed(2);
+  document.getElementById('inputCustomTHB_MMK').value = parseFloat(thbToMmk);
+  updateDerivedRateDisplay();
+}
+
+function updateDerivedRateDisplay() {
+  const usdMmk = parseFloat(document.getElementById('inputCustomMMK').value) || _fxRates.MMK;
+  const thbMmk = parseFloat(document.getElementById('inputCustomTHB_MMK').value) || (_fxRates.MMK / _fxRates.THB);
+  const usdToThb = (usdMmk / thbMmk).toFixed(2);
+  document.getElementById('derivedRateDisplay').textContent = `1 USD ≈ ${usdToThb} THB, derived from the two rates above`;
+}
+document.getElementById('inputCustomMMK').addEventListener('input', updateDerivedRateDisplay);
+document.getElementById('inputCustomTHB_MMK').addEventListener('input', updateDerivedRateDisplay);
+
+function toggleFxSettings() {
+  const d = document.getElementById('fxSettingsDropdown');
+  if (d.classList.contains('open')) { d.classList.remove('open'); }
+  else { d.classList.add('open'); loadFxRates(); }
+}
+window.addEventListener('click', function(e) {
+  const d = document.getElementById('fxSettingsDropdown');
+  const btn = document.getElementById('fxSettingsBtn');
+  if (!d.contains(e.target) && !btn.contains(e.target)) d.classList.remove('open');
+});
+
+function applyFxRates() {
+  const usdMmk = parseFloat(document.getElementById('inputCustomMMK').value);
+  const thbMmk = parseFloat(document.getElementById('inputCustomTHB_MMK').value);
+  if (isNaN(usdMmk) || usdMmk <= 0 || isNaN(thbMmk) || thbMmk <= 0) { showToast('Enter valid rates above zero.'); return; }
+  _fxRates.MMK = usdMmk;
+  _fxRates.THB = usdMmk / thbMmk;
+  localStorage.setItem('lc_fxRates', JSON.stringify({ MMK: _fxRates.MMK, THB: _fxRates.THB }));
+  toggleFxSettings();
+  updateMetrics(); renderCharts(); renderLedgerTable(_filteredData);
+  showToast(`Applied: 1 USD = ${usdMmk} MMK, 1 THB = ${thbMmk} MMK`);
+}
+
+function resetFxRates() {
+  _fxRates.MMK = _defaultFxRates.MMK;
+  _fxRates.THB = _defaultFxRates.THB;
+  loadFxRates();
+  localStorage.removeItem('lc_fxRates');
+  updateMetrics(); renderCharts(); renderLedgerTable(_filteredData);
+  showToast('Rates reset to defaults');
+}
+
+function convertCurrency(amt, fromCurrency, toCurrency) {
+  const f = (fromCurrency || 'USD').toUpperCase();
+  const t = (toCurrency || 'USD').toUpperCase();
+  if (f === t) return amt;
+  const amountInUSD = amt / (_fxRates[f] || 1);
+  return amountInUSD * (_fxRates[t] || 1);
+}
+
+function formatCurrencyDisplay(amt, currencyCode) {
+  const symbols = { USD: '$', MMK: 'Ks ', THB: '฿', CNY: '¥' };
+  const symbol = symbols[currencyCode] || '$';
+  if (currencyCode === 'MMK' && Math.abs(amt) >= 100000) return `${symbol}${(amt / 1000000).toFixed(2)}M`;
+  return `${symbol}${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amt)}`;
+}
+
+function handleGlobalCurrencyChange() {
+  _globalDisplayCurrency = document.getElementById('globalCurrencySelect').value;
+  document.getElementById('thGlobalAmountLabel').innerText = `Converted (${_globalDisplayCurrency})`;
+  document.getElementById('chartSecondaryUnitLabel').innerText = _globalDisplayCurrency;
+  updateMetrics(); renderCharts(); renderLedgerTable(_filteredData);
+}
+
+function initializeDefaultPickerValues() {
+  const now = new Date();
+  document.getElementById('customRangeStart').value = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0,10);
+  document.getElementById('customRangeEnd').value = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0,10);
+  document.getElementById('pickerSpecificMonth').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  document.getElementById('pickerSpecificWeek').value = getIsoWeekString(now);
+}
+
+function populateSpecificYearDropdownOptions() {
+  const sel = document.getElementById('pickerSpecificYear');
+  const cy = new Date().getFullYear();
+  sel.innerHTML = Array.from({length: 9}, (_, i) => cy - i).map(y => `<option value="${y}">${y}</option>`).join('');
+}
+
+function getIsoWeekString(d) {
+  const dt = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = dt.getUTCDay() || 7;
+  dt.setUTCDate(dt.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(dt.getUTCFullYear(),0,1));
+  const weekNo = Math.ceil((((dt - yearStart) / 86400000) + 1)/7);
+  return `${dt.getUTCFullYear()}-W${String(weekNo).padStart(2,'0')}`;
+}
+
+function quickSetTimeframe(mode) {
+  document.getElementById('primaryTimeframeSelector').value = mode;
+  handlePrimaryTimeframeChange();
+}
+
+function syncQuickTabHighlight(mode) {
+  document.querySelectorAll('#quickTabs button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+}
+
+function handlePrimaryTimeframeChange() {
+  const sel = document.getElementById('primaryTimeframeSelector').value;
+  ['pickerSpecificWeek','pickerSpecificMonth','pickerSpecificYear','pickerCustomRange'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  if (sel === 'specific-week') document.getElementById('pickerSpecificWeek').classList.remove('hidden');
+  if (sel === 'specific-month') document.getElementById('pickerSpecificMonth').classList.remove('hidden');
+  if (sel === 'specific-year') document.getElementById('pickerSpecificYear').classList.remove('hidden');
+  if (sel === 'custom-range') document.getElementById('pickerCustomRange').classList.remove('hidden');
+  syncQuickTabHighlight(sel);
+  executeDataPipelineFilter();
+}
+
+function executeDataPipelineFilter() {
+  const mode = document.getElementById('primaryTimeframeSelector').value;
+  const titleEl = document.getElementById('activeRangeDisplayTitle');
+  const now = new Date();
+  let filteredSet = [..._data];
+  let label = "";
+
+  if (mode === 'current-week') {
+    const sow = new Date(now); sow.setDate(now.getDate() - now.getDay()); sow.setHours(0,0,0,0);
+    filteredSet = filteredSet.filter(e => new Date(e.date) >= sow && new Date(e.date) <= now);
+    label = "Current week";
+  } else if (mode === 'current-month') {
+    filteredSet = filteredSet.filter(e => { const d = new Date(e.date); return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth(); });
+    label = now.toLocaleString('default', { month: 'long', year: 'numeric' });
+  } else if (mode === 'current-year') {
+    filteredSet = filteredSet.filter(e => new Date(e.date).getFullYear() === now.getFullYear());
+    label = `Year ${now.getFullYear()}`;
+  } else if (mode === 'all-time') {
+    label = "All time";
+  } else if (mode === 'specific-week') {
+    const wv = document.getElementById('pickerSpecificWeek').value;
+    if (wv) {
+      const [y, w] = wv.split('-W').map(Number);
+      const simple = new Date(Date.UTC(y, 0, 1 + (w - 1) * 7));
+      const isoStart = new Date(simple);
+      if (simple.getUTCDay() <= 4) isoStart.setUTCDate(simple.getUTCDate() - simple.getUTCDay() + 1);
+      else isoStart.setUTCDate(simple.getUTCDate() + 8 - simple.getUTCDay());
+      const isoEnd = new Date(isoStart); isoEnd.setUTCDate(isoStart.getUTCDate() + 6);
+      filteredSet = filteredSet.filter(e => { const t = new Date(e.date); return t >= isoStart && t <= isoEnd; });
+      label = `Week ${w}, ${y}`;
+    }
+  } else if (mode === 'specific-month') {
+    const mv = document.getElementById('pickerSpecificMonth').value;
+    if (mv) { filteredSet = filteredSet.filter(e => e.date.slice(0,7) === mv); label = new Date(`${mv}-01`).toLocaleString('default', { month: 'long', year: 'numeric' }); }
+  } else if (mode === 'specific-year') {
+    const yv = document.getElementById('pickerSpecificYear').value;
+    if (yv) { filteredSet = filteredSet.filter(e => e.date.slice(0,4) === yv); label = `Year ${yv}`; }
+  } else if (mode === 'custom-range') {
+    const s = document.getElementById('customRangeStart').value;
+    const p = document.getElementById('customRangeEnd').value;
+    if (s && p) { filteredSet = filteredSet.filter(e => { const t = new Date(e.date); return t >= new Date(s) && t <= new Date(p); }); label = `${s} to ${p}`; }
+  }
+
+  titleEl.innerText = label || "Select a range";
+  _activeWorkspaceData = filteredSet;
+  _filteredData = [..._activeWorkspaceData];
+  _currentPage = 1;
+  updateMetrics(); renderCharts(); renderLedgerTable(_filteredData);
+}
+
+function saveCategories() { localStorage.setItem('lc_categories', JSON.stringify(_categories)); }
+function loadCategories() {
+  const s = localStorage.getItem('lc_categories');
+  if (s) { try { _categories = JSON.parse(s); } catch(e) {} }
+}
+function populateCategories() {
+  document.getElementById('expCategory').innerHTML = _categories.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+function manageCategories() {
+  if (!_isAdminMode) return showToast('Switch to edit mode first.');
+  const res = prompt('Categories, comma separated:', _categories.join(', '));
+  if (res) { _categories = res.split(',').map(s => s.trim()).filter(Boolean); saveCategories(); populateCategories(); }
+}
+
+function initTheme() {
+  const wantsDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if (wantsDark) document.documentElement.classList.add('dark');
+  document.getElementById('themeToggleBtn').textContent = document.documentElement.classList.contains('dark') ? 'day' : 'night';
+}
+function toggleTheme() {
+  document.documentElement.classList.toggle('dark');
+  const isDark = document.documentElement.classList.contains('dark');
+  document.getElementById('themeToggleBtn').textContent = isDark ? 'day' : 'night';
+  if (lineChartInstance) renderCharts();
+}
+
+function deriveCryptoKey(passcode, saltHex) {
+  const salt = CryptoJS.enc.Hex.parse(saltHex);
+  return CryptoJS.PBKDF2(passcode, salt, { keySize: 256/32, iterations: 1200 }).toString(CryptoJS.enc.Hex);
+}
+function setupVault() {
+  const url = document.getElementById('setupUrl').value.trim();
+  const key = document.getElementById('setupKey').value.trim();
+  const pass = document.getElementById('setupPasscode').value.trim();
+  if (!url || !key || !pass) return showToast('All fields are required.');
+  _masterPasscode = pass;
+  const saltHex = CryptoJS.lib.WordArray.random(128/8).toString(CryptoJS.enc.Hex);
+  const encKey = deriveCryptoKey(pass, saltHex);
+  const cipher = CryptoJS.AES.encrypt(JSON.stringify({ url, key }), encKey).toString();
+  localStorage.setItem('lc_vault', cipher);
+  localStorage.setItem('lc_vault_salt', saltHex);
+  initSupabase(url, key);
+}
+function unlockVault() {
+  const pass = document.getElementById('vaultPasscode').value.trim();
+  try {
+    const encKey = deriveCryptoKey(pass, localStorage.getItem('lc_vault_salt'));
+    const bytes = CryptoJS.AES.decrypt(localStorage.getItem('lc_vault'), encKey);
+    const d = JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
+    if (d.url && d.key) { _masterPasscode = pass; initSupabase(d.url, d.key); }
+    else throw new Error();
+  } catch { showToast('Invalid passcode, decryption failed.'); }
+}
+function resetVault() {
+  if (confirm('Clear saved credentials and start over?')) {
+    ['lc_vault','lc_vault_salt'].forEach(k => localStorage.removeItem(k));
+    location.reload();
+  }
+}
+function initSupabase(url, key) {
+  try {
+    _sb = window.supabase.createClient(url, key);
+    const modal = document.getElementById('vaultModal');
+    modal.style.opacity = '0'; modal.style.pointerEvents = 'none';
+    setTimeout(() => modal.classList.add('hidden'), 250);
+    _isAdminMode = true; evalAdminInterfaceElements();
+    syncRead();
+  } catch(e) { showToast('Connection error: ' + e.message); }
+}
+function lockAdminSession() {
+  if (!_isAdminMode) {
+    const pass = prompt('Enter admin passcode:');
+    if (pass === _masterPasscode && pass !== '') { _isAdminMode = true; evalAdminInterfaceElements(); }
+    else if (pass !== null) showToast('Incorrect passcode.');
+  } else { _isAdminMode = false; evalAdminInterfaceElements(); }
+}
+function evalAdminInterfaceElements() {
+  const btn = document.getElementById('adminStatusBtn');
+  const container = document.getElementById('formContainer');
+  const fab = document.getElementById('fab');
+  btn.classList.remove('hidden');
+  if (_isAdminMode) {
+    btn.textContent = 'editing';
+    btn.style.color = 'var(--forest)';
+    container.style.opacity = '1'; container.style.pointerEvents = 'auto';
+    fab.classList.remove('hidden');
+    document.querySelectorAll('.admin-element').forEach(t => t.classList.remove('hidden'));
+  } else {
+    btn.textContent = 'view only';
+    btn.style.color = 'var(--brass)';
+    container.style.opacity = '.4'; container.style.pointerEvents = 'none';
+    fab.classList.add('hidden');
+    closeFormSheet();
+    document.querySelectorAll('.admin-element').forEach(t => { if (t.tagName !== 'DIV') t.classList.add('hidden'); });
+    resetForm();
+  }
+  renderLedgerTable(_filteredData);
+}
+
+function openFormSheet() {
+  document.getElementById('formContainer').classList.add('open');
+  document.getElementById('sheetScrim').classList.add('show');
+  document.getElementById('sheetCloseBtn').style.display = 'inline-flex';
+}
+function closeFormSheet() {
+  document.getElementById('formContainer').classList.remove('open');
+  document.getElementById('sheetScrim').classList.remove('show');
+}
+
+async function syncRead() {
+  if (!_sb) return;
+  const { data, error } = await _sb.from('expenses').select('*').order('date', { ascending: false });
+  if (error) return console.error(error);
+  _data = data;
+  executeDataPipelineFilter();
+  const now = new Date();
+  const badge = document.getElementById('syncBadge');
+  document.getElementById('syncBadgeText').innerText = `synced ${now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`;
+  badge.classList.remove('hidden');
+}
+
+function updateMetrics() {
+  let inc = 0, exp = 0;
+  _activeWorkspaceData.forEach(e => {
+    const amt = convertCurrency(parseFloat(e.amount), e.currency || 'USD', _globalDisplayCurrency);
+    if ((e.type || 'expense') === 'income') inc += amt; else exp += amt;
+  });
+  const net = inc - exp;
+  document.getElementById('statIncome').innerText = formatCurrencyDisplay(inc, _globalDisplayCurrency);
+  document.getElementById('statExpense').innerText = formatCurrencyDisplay(exp, _globalDisplayCurrency);
+  const netEl = document.getElementById('statNetFlow');
+  netEl.innerText = formatCurrencyDisplay(net, _globalDisplayCurrency);
+  netEl.className = `stat-figure ${net >= 0 ? 'credit' : 'debit'}`;
+  document.getElementById('statForecast').innerText = formatCurrencyDisplay(calculateContextualWindowForecast(exp), _globalDisplayCurrency);
+}
+
+function calculateContextualWindowForecast(currentSpend) {
+  const mode = document.getElementById('primaryTimeframeSelector').value;
+  const now = new Date();
+  if (mode === 'current-month' || mode === 'specific-month') {
+    const day = mode === 'current-month' ? now.getDate() : 15;
+    const total = mode === 'current-month' ? new Date(now.getFullYear(), now.getMonth()+1, 0).getDate() : 30;
+    return (currentSpend / (day||1)) * total;
+  }
+  if (mode === 'current-year' || mode === 'specific-year') {
+    const mo = mode === 'current-year' ? (now.getMonth()+1) : 6;
+    return (currentSpend / mo) * 12;
+  }
+  return currentSpend;
+}
+
+function renderCharts() {
+  const isDark = document.documentElement.classList.contains('dark');
+  const textColor = isDark ? '#A2AA95' : '#5B6459';
+  const gridColor = isDark ? '#333A26' : '#C7D1BE';
+  const lc = document.getElementById('lineChartContainer');
+  const pc = document.getElementById('pieChartContainer');
+
+  document.querySelectorAll('.empty-note').forEach(n => n.remove());
+
+  if (_activeWorkspaceData.length === 0) {
+    if (lineChartInstance) lineChartInstance.destroy();
+    if (pieChartInstance) pieChartInstance.destroy();
+    lc.insertAdjacentHTML('beforeend', '<div class="empty-note">No transactions in this range yet.</div>');
+    pc.insertAdjacentHTML('beforeend', '<div class="empty-note">No expenses recorded in this range.</div>');
+    return;
+  }
+
+  const timelineMap = {};
+  _activeWorkspaceData.forEach(e => {
+    const amt = convertCurrency(parseFloat(e.amount), e.currency || 'USD', _globalDisplayCurrency);
+    const delta = (e.type || 'expense') === 'income' ? amt : -amt;
+    timelineMap[e.date] = (timelineMap[e.date] || 0) + delta;
+  });
+  const sortedDates = Object.keys(timelineMap).sort((a,b) => new Date(a)-new Date(b));
+
+  if (lineChartInstance) lineChartInstance.destroy();
+  lineChartInstance = new Chart(document.getElementById('lineChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: sortedDates,
+      datasets: [{
+        data: sortedDates.map(d => timelineMap[d]),
+        borderColor: '#1F5C3C',
+        backgroundColor: 'transparent',
+        borderWidth: 2, pointRadius: 3, pointHoverRadius: 5, pointBackgroundColor: '#1F5C3C',
+        tension: 0.3, fill: false
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: isDark ? '#191D13' : '#F6F8F3',
+          titleColor: isDark ? '#E9ECE3' : '#1B211C',
+          bodyColor: isDark ? '#A2AA95' : '#5B6459',
+          borderColor: gridColor, borderWidth: 1, padding: 10,
+          callbacks: { label: ctx => formatCurrencyDisplay(ctx.raw, _globalDisplayCurrency) }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: textColor, maxTicksLimit: 7, font: { family: 'Inter', size: 11 } }, border: { color: gridColor } },
+        y: { grid: { color: gridColor, borderDash: [3,3] }, ticks: { color: textColor, font: { family: 'IBM Plex Mono', size: 10 }, callback: v => formatCurrencyDisplay(v, _globalDisplayCurrency) }, border: { display: false } }
+      }
+    }
+  });
+
+  const expOnly = _activeWorkspaceData.filter(e => (e.type || 'expense') === 'expense');
+  const catMap = {};
+  expOnly.forEach(e => {
+    const amt = convertCurrency(parseFloat(e.amount), e.currency || 'USD', _globalDisplayCurrency);
+    catMap[e.category] = (catMap[e.category] || 0) + amt;
+  });
+
+  if (pieChartInstance) pieChartInstance.destroy();
+  if (Object.keys(catMap).length === 0) {
+    pc.insertAdjacentHTML('beforeend', '<div class="empty-note">No expenses recorded in this range.</div>');
+  } else {
+    pieChartInstance = new Chart(document.getElementById('pieChart').getContext('2d'), {
+      type: 'doughnut',
+      data: { labels: Object.keys(catMap), datasets: [{ data: Object.values(catMap), backgroundColor: PALETTE, borderWidth: 0, hoverOffset: 6 }] },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '68%',
+        plugins: {
+          legend: { position: 'bottom', labels: { color: textColor, boxWidth: 8, padding: 14, usePointStyle: true, font: { family: 'Inter', size: 11 } } },
+          tooltip: {
+            backgroundColor: isDark ? '#191D13' : '#F6F8F3',
+            titleColor: isDark ? '#E9ECE3' : '#1B211C',
+            bodyColor: isDark ? '#A2AA95' : '#5B6459',
+            borderColor: gridColor, borderWidth: 1, padding: 10,
+            callbacks: { label: ctx => `${ctx.label}: ${formatCurrencyDisplay(ctx.raw, _globalDisplayCurrency)}` }
+          }
+        }
+      }
+    });
+  }
+
+  renderCategoryBreakdown(catMap);
+  detectSpendingSpikes(_activeWorkspaceData);
+}
+
+function renderCategoryBreakdown(catMap) {
+  const container = document.getElementById('categoryDistributionWidget');
+  const total = Object.values(catMap).reduce((a,b) => a+b, 0);
+  if (total === 0) { container.innerHTML = `<p class="muted" style="font-size:13px;font-style:italic;">No expenses to break down yet.</p>`; return; }
+  const items = Object.entries(catMap).map(([cat, amt]) => ({ cat, amt, pct: ((amt/total)*100).toFixed(1) })).sort((a,b) => b.amt - a.amt);
+  container.innerHTML = items.map((item, i) => `
+    <div class="cat-line">
+      <span class="dot" style="background:${PALETTE[i % PALETTE.length]}"></span>
+      <span class="name">${item.cat}</span>
+      <span class="mono" style="font-weight:600;">${formatCurrencyDisplay(item.amt, _globalDisplayCurrency)}</span>
+      <span class="muted" style="width:44px;text-align:right;">${item.pct}%</span>
+    </div>
+  `).join('');
+}
+
+function detectSpendingSpikes(dataset) {
+  const container = document.getElementById('insightsPanel');
+  if (!container) return;
+  const expOnly = dataset.filter(e => (e.type || 'expense') === 'expense');
+  if (!expOnly.length) { container.innerHTML = `<p class="muted" style="font-size:13px;font-style:italic;">Gathering data for this period.</p>`; return; }
+
+  let totalConv = 0;
+  const convItems = expOnly.map(e => { const a = convertCurrency(parseFloat(e.amount), e.currency || 'USD', _globalDisplayCurrency); totalConv += a; return { ...e, ca: a }; });
+  const avg = totalConv / expOnly.length;
+  const spikes = convItems.filter(e => e.ca > avg * 2.5);
+
+  let incAmt = 0, expAmt = 0;
+  dataset.forEach(e => {
+    const c = convertCurrency(parseFloat(e.amount), e.currency || 'USD', _globalDisplayCurrency);
+    if ((e.type || 'expense') === 'income') incAmt += c; else expAmt += c;
+  });
+
+  const lines = [];
+  if (incAmt > 0) {
+    const rate = (((incAmt - expAmt) / incAmt) * 100).toFixed(1);
+    lines.push(`${rate}% of income retained this period.`);
+  }
+  if (spikes.length === 0) {
+    lines.push('Spending stayed within typical, expected ranges.');
+  } else {
+    spikes.slice(0,3).forEach(item => {
+      lines.push(`${formatCurrencyDisplay(item.ca, _globalDisplayCurrency)} on ${item.category}, ${item.date}, is well above the period average.`);
+    });
+  }
+  container.innerHTML = lines.map((l,i) => `<div class="insight-line"><span class="idx">${String(i+1).padStart(2,'0')}</span><span>${l}</span></div>`).join('');
+}
+
+function filterLedger(term) {
+  const t = term.toLowerCase().trim();
+  _filteredData = t ? _activeWorkspaceData.filter(e =>
+    e.category.toLowerCase().includes(t) ||
+    (e.description && e.description.toLowerCase().includes(t)) ||
+    e.amount.toString().includes(t) ||
+    (e.currency && e.currency.toLowerCase().includes(t)) ||
+    e.date.includes(t)
+  ) : [..._activeWorkspaceData];
+  _currentPage = 1;
+  renderLedgerTable(_filteredData);
+}
+
+function categoryColor(cat) {
+  const idx = Math.abs([...cat].reduce((a,c) => a + c.charCodeAt(0), 0)) % PALETTE.length;
+  return PALETTE[idx];
+}
+
+function renderLedgerTable(dataArray = _filteredData) {
+  const body = document.getElementById('ledgerBody');
+  document.getElementById('masterCheckbox').checked = false;
+
+  if (dataArray.length === 0) {
+    body.innerHTML = `<div style="padding:50px 0;text-align:center;font-size:13.5px;color:var(--ink-faint);">No transactions match your criteria.</div>`;
+    updatePaginationControls(0); evaluateBulkActionToolbarState(); return;
+  }
+
+  const total = dataArray.length;
+  const start = (_currentPage - 1) * _pageSize;
+  const end = Math.min(start + _pageSize, total);
+  const slice = dataArray.slice(start, end);
+
+  body.innerHTML = slice.map(e => {
+    const type = e.type || 'expense';
+    const isIncome = type === 'income';
+    const raw = parseFloat(e.amount);
+    const srcCurr = e.currency || 'USD';
+    const converted = convertCurrency(raw, srcCurr, _globalDisplayCurrency);
+
+    return `
+      <div class="ledger-row">
+        <div class="c-check ${_isAdminMode ? '' : 'hidden'}"><input type="checkbox" data-id="${e.id}" onclick="handleRowCheckboxClick()" class="row-checkbox"></div>
+        <div class="c-category"><span class="dot" style="background:${categoryColor(e.category)}"></span>${e.category}</div>
+        <div class="c-date">${e.date}</div>
+        <div class="c-desc" title="${e.description || ''}">${e.description || ''}</div>
+        <div class="c-src">${formatCurrencyDisplay(raw, srcCurr)}</div>
+        <div class="c-amount ${isIncome ? 'credit' : ''}">${isIncome ? '+' : '-'} ${formatCurrencyDisplay(converted, _globalDisplayCurrency)}</div>
+        <div class="c-actions admin-element ${_isAdminMode ? '' : 'hidden'}">
+          <button onclick="prepEdit('${e.id}')" class="textlink" style="color:var(--forest);">edit</button>
+          <button onclick="deleteItem('${e.id}')" class="textlink" style="color:var(--rust);">delete</button>
         </div>
+      </div>
+    `;
+  }).join('');
 
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+  updatePaginationControls(total, start, end);
+  evaluateBulkActionToolbarState();
+}
 
-            <div id="formContainer" class="card p-6 xl:col-span-4 admin-element transition-opacity duration-300 relative overflow-hidden">
-                <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
-                <h4 id="formTitle" class="text-lg font-bold tracking-tight mb-6">Add Transaction</h4>
-                <form id="expenseForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
-                    <input type="hidden" id="editId">
+function updatePaginationControls(total, start=0, end=0) {
+  const info = document.getElementById('paginationInfo');
+  const prev = document.getElementById('btnPrevPage');
+  const next = document.getElementById('btnNextPage');
+  if (total === 0) { info.innerText = '0 entries'; prev.disabled = true; next.disabled = true; return; }
+  info.innerText = `${start+1} to ${end} of ${total}`;
+  prev.disabled = (_currentPage === 1);
+  next.disabled = (end >= total);
+}
 
-                    <div>
-                        <div class="grid grid-cols-2 gap-1.5 bg-zinc-100 dark:bg-zinc-800 p-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700">
-                            <button type="button" id="typeBtnExpense" onclick="setFormType('expense')" class="py-2.5 text-sm rounded-lg transition-all type-active">Expense</button>
-                            <button type="button" id="typeBtnIncome" onclick="setFormType('income')" class="py-2.5 text-sm rounded-lg transition-all text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 font-medium">Income</button>
-                        </div>
-                        <input type="hidden" id="expType" value="expense">
-                    </div>
+function changePage(dir) { _currentPage += dir; renderLedgerTable(_filteredData); }
 
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Amount</label>
-                        <div class="flex gap-2">
-                            <input type="number" step="0.01" id="expAmount" required class="field flex-1 text-lg font-bold" placeholder="0.00">
-                            <select id="expCurrency" required class="field w-[95px] flex-shrink-0 font-bold text-sm text-blue-600 dark:text-blue-400 bg-zinc-50 dark:bg-zinc-800/50 cursor-pointer">
-                                <option value="USD">USD</option>
-                                <option value="MMK">MMK</option>
-                                <option value="THB">THB</option>
-                                <option value="CNY">CNY</option>
-                            </select>
-                        </div>
-                    </div>
+function toggleSelectAllRows(master) {
+  document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = master.checked);
+  evaluateBulkActionToolbarState();
+}
+function handleRowCheckboxClick() {
+  const all = document.querySelectorAll('.row-checkbox').length;
+  const checked = document.querySelectorAll('.row-checkbox:checked').length;
+  document.getElementById('masterCheckbox').checked = (all === checked);
+  evaluateBulkActionToolbarState();
+}
+function evaluateBulkActionToolbarState() {
+  const count = document.querySelectorAll('.row-checkbox:checked').length;
+  const btn = document.getElementById('bulkDeleteBtn');
+  if (_isAdminMode && count > 0) { btn.classList.remove('hidden'); document.getElementById('bulkSelectCount').innerText = count; }
+  else { btn.classList.add('hidden'); }
+}
 
-                    <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <label class="block text-xs font-bold text-zinc-500 uppercase tracking-wider">Category</label>
-                            <button type="button" onclick="manageCategories()" class="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline">Edit List</button>
-                        </div>
-                        <select id="expCategory" required class="field cursor-pointer font-medium"></select>
-                    </div>
+async function handleBulkDelete() {
+  if (!_isAdminMode || !_sb) return;
+  const ids = Array.from(document.querySelectorAll('.row-checkbox:checked')).map(cb => cb.getAttribute('data-id'));
+  if (!ids.length || !confirm(`Permanently delete ${ids.length} transaction(s)?`)) return;
+  const { error } = await _sb.from('expenses').delete().in('id', ids);
+  if (error) showToast('Delete error: ' + error.message);
+  else { showToast(`Deleted ${ids.length} records`); await syncRead(); }
+}
 
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Date</label>
-                        <input type="date" id="expDate" required class="field cursor-pointer font-medium">
-                    </div>
+function setFormType(type) {
+  document.getElementById('expType').value = type;
+  document.getElementById('typeBtnExpense').classList.toggle('active', type === 'expense');
+  document.getElementById('typeBtnIncome').classList.toggle('active', type === 'income');
+}
 
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Description</label>
-                        <input type="text" id="expDesc" class="field font-medium" placeholder="What was this for?">
-                    </div>
+async function handleFormSubmit(e) {
+  e.preventDefault();
+  if (!_isAdminMode || !_sb) return;
+  const id = document.getElementById('editId').value;
+  const payload = {
+    amount: parseFloat(document.getElementById('expAmount').value),
+    currency: document.getElementById('expCurrency').value,
+    category: document.getElementById('expCategory').value,
+    description: document.getElementById('expDesc').value.trim(),
+    date: document.getElementById('expDate').value,
+    type: document.getElementById('expType').value
+  };
+  const btn = document.getElementById('submitFormBtn');
+  btn.disabled = true; btn.innerText = 'Saving';
+  let err;
+  if (id) { const r = await _sb.from('expenses').update(payload).eq('id', id); err = r.error; }
+  else { const r = await _sb.from('expenses').insert([payload]); err = r.error; }
+  btn.disabled = false; btn.innerText = id ? 'Update' : 'Save';
+  if (err) showToast('Error: ' + err.message);
+  else { resetForm(); showToast('Record saved'); closeFormSheet(); await syncRead(); }
+}
 
-                    <div class="flex gap-3 pt-2">
-                        <button type="button" id="cancelEditBtn" onclick="resetForm()" class="hidden btn-secondary w-1/3">Cancel</button>
-                        <button type="submit" id="submitFormBtn" class="btn-primary flex-1 py-3">Save Transaction</button>
-                    </div>
-                </form>
-            </div>
+function prepEdit(id) {
+  const item = _data.find(e => e.id === id); if (!item) return;
+  document.getElementById('editId').value = item.id;
+  document.getElementById('expAmount').value = item.amount;
+  document.getElementById('expCurrency').value = item.currency || 'USD';
+  document.getElementById('expCategory').value = item.category;
+  document.getElementById('expDesc').value = item.description || '';
+  document.getElementById('expDate').value = item.date;
+  setFormType(item.type || 'expense');
+  document.getElementById('formTitle').innerText = 'Edit transaction';
+  document.getElementById('submitFormBtn').innerText = 'Update';
+  document.getElementById('cancelEditBtn').classList.remove('hidden');
+  openFormSheet();
+  document.getElementById('formContainer').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 
-            <div class="card xl:col-span-8 overflow-hidden flex flex-col border border-zinc-200 dark:border-zinc-800">
-                <div class="p-5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-                    <div class="flex items-center gap-4">
-                        <h4 class="text-base font-bold tracking-tight">Ledger</h4>
-                        <button id="bulkDeleteBtn" onclick="handleBulkDelete()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20 hover:bg-rose-100 dark:hover:bg-rose-500/30 transition-all text-xs font-bold">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                            Delete (<span id="bulkSelectCount">0</span>)
-                        </button>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-3">
-                        <div class="relative">
-                            <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                            <input type="text" id="searchInput" onkeyup="filterLedger(this.value)" placeholder="Search..." class="field pl-9 py-2 text-sm w-full sm:w-56 font-medium">
-                        </div>
-                        <div class="flex items-center p-1 bg-zinc-100 dark:bg-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-700">
-                            <button onclick="exportData('json')" class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 hover:text-zinc-900 dark:hover:text-white px-3 py-1.5 rounded-lg hover:bg-white dark:hover:bg-zinc-700 transition-colors">JSON</button>
-                            <button onclick="exportData('csv')" class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 hover:text-zinc-900 dark:hover:text-white px-3 py-1.5 rounded-lg hover:bg-white dark:hover:bg-zinc-700 transition-colors">CSV</button>
-                        </div>
-                        <label class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 py-2 px-4 rounded-xl hover:bg-zinc-200 dark:hover:bg-zinc-700 cursor-pointer transition-colors">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                            Import
-                            <input type="file" id="importFile" accept=".json,.csv" onchange="importData(event)" class="hidden">
-                        </label>
-                    </div>
-                </div>
+function resetForm() {
+  document.getElementById('editId').value = '';
+  document.getElementById('expenseForm').reset();
+  document.getElementById('expDate').valueAsDate = new Date();
+  document.getElementById('formTitle').innerText = 'Add transaction';
+  document.getElementById('submitFormBtn').innerText = 'Save';
+  document.getElementById('cancelEditBtn').classList.add('hidden');
+  setFormType('expense');
+}
 
-                <div class="overflow-x-auto scroll flex-1 min-h-[300px]">
-                    <table class="w-full text-left border-collapse">
-                        <thead class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 bg-zinc-50 dark:bg-[#18181b] sticky top-0 z-10 shadow-sm">
-                            <tr>
-                                <th class="px-5 py-4 w-10 text-center border-b border-zinc-200 dark:border-zinc-800"><input type="checkbox" id="masterCheckbox" onclick="toggleSelectAllRows(this)" class="accent-blue-600 w-4 h-4 cursor-pointer rounded border-zinc-300"></th>
-                                <th class="px-5 py-4 whitespace-nowrap border-b border-zinc-200 dark:border-zinc-800">Date</th>
-                                <th class="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800">Category</th>
-                                <th class="px-5 py-4 hidden md:table-cell border-b border-zinc-200 dark:border-zinc-800">Description</th>
-                                <th class="px-5 py-4 text-right whitespace-nowrap border-b border-zinc-200 dark:border-zinc-800">Amount (Src)</th>
-                                <th class="px-5 py-4 text-right text-blue-600 dark:text-blue-400 whitespace-nowrap border-b border-zinc-200 dark:border-zinc-800" id="thGlobalAmountLabel">Converted</th>
-                                <th class="px-5 py-4 text-center admin-element transition-opacity duration-300 whitespace-nowrap border-b border-zinc-200 dark:border-zinc-800">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="ledgerBody" class="text-sm"></tbody>
-                    </table>
-                </div>
+async function deleteItem(id) {
+  if (!_isAdminMode || !confirm('Permanently delete this entry?')) return;
+  const { error } = await _sb.from('expenses').delete().eq('id', id);
+  if (error) showToast('Delete error: ' + error.message);
+  else { showToast('Deleted'); await syncRead(); }
+}
 
-                <div class="px-6 py-4 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 flex items-center justify-between">
-                    <span id="paginationInfo" class="text-xs text-zinc-500 font-bold uppercase tracking-wider">0 entries</span>
-                    <div class="flex items-center gap-2">
-                        <button onclick="changePage(-1)" id="btnPrevPage" class="px-4 py-2 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-bold hover:bg-zinc-50 dark:hover:bg-zinc-700 disabled:opacity-40 disabled:pointer-events-none transition-all shadow-sm">Previous</button>
-                        <button onclick="changePage(1)" id="btnNextPage" class="px-4 py-2 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-bold hover:bg-zinc-50 dark:hover:bg-zinc-700 disabled:opacity-40 disabled:pointer-events-none transition-all shadow-sm">Next</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
+function exportData(format = 'json') {
+  if (_activeWorkspaceData.length === 0) return showToast('No data available to export.');
+  let content, ext, mime;
+  if (format === 'json') {
+    content = JSON.stringify(_activeWorkspaceData, null, 2); ext = 'json'; mime = 'application/json';
+  } else {
+    const headers = ['date','type','category','description','amount','currency'];
+    const rows = [headers.join(','), ..._activeWorkspaceData.map(i => [i.date, i.type||'expense', i.category, `"${(i.description||'').replace(/"/g,'""')}"`, i.amount, i.currency||'USD'].join(','))];
+    content = rows.join('\n'); ext = 'csv'; mime = 'text/csv';
+  }
+  const url = URL.createObjectURL(new Blob([content], { type: mime }));
+  Object.assign(document.createElement('a'), { href: url, download: `ledger_export.${ext}` }).click();
+  URL.revokeObjectURL(url);
+  showToast('Exported');
+}
 
-    <script>
-        let _sb = null;
-        let _data = [];
-        let _activeWorkspaceData = [];
-        let _filteredData = [];
-        let _categories = ['Food & Dining', 'Housing', 'Utilities', 'Transportation', 'Entertainment', 'Healthcare', 'Salary', 'Investments'];
-        let _isAdminMode = true;
-        let _masterPasscode = '';
-        let lineChartInstance = null;
-        let pieChartInstance = null;
-        let _currentPage = 1;
-        const _pageSize = 10;
-
-        // FX Rates
-        // Internally stored relative to base USD: { USD: 1, MMK: 3500, THB: 35 } => meaning 1 USD = 3500 MMK, 1 USD = 35 THB.
-        const _defaultFxRates = { USD: 1, MMK: 3500, THB: 35, CNY: 7.2 };
-        let _fxRates = { ..._defaultFxRates };
-        let _globalDisplayCurrency = 'USD';
-
-        // Styling palettes for charts and progress bars
-        const PALETTE = ['#0071e3','#34c759','#f59e0b','#ef4444','#8b5cf6','#d946ef','#0ea5e9','#eab308'];
-
-        document.getElementById('expDate').valueAsDate = new Date();
-
-        window.addEventListener('DOMContentLoaded', () => {
-            loadCategories();
-            loadFxRates();
-            populateSpecificYearDropdownOptions();
-            if (localStorage.getItem('lc_vault')) {
-                document.getElementById('unlockState').classList.remove('hidden');
-            } else {
-                document.getElementById('setupState').classList.remove('hidden');
-            }
-            populateCategories();
-            initializeDefaultPickerValues();
-        });
-
-        // ==========================================
-        // TOAST NOTIFICATION
-        // ==========================================
-        function showToast(msg, duration = 3000) {
-            const t = document.getElementById('toast');
-            document.getElementById('toastMsg').textContent = msg;
-            t.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
-            setTimeout(() => { t.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'); }, duration);
+async function importData(event) {
+  if (!_isAdminMode) return showToast('Switch to edit mode first.');
+  const file = event.target.files[0]; if (!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      let items = [];
+      if (ext === 'json') {
+        items = JSON.parse(e.target.result).map(({amount, currency, category, description, date, type}) => ({
+          amount: parseFloat(amount), currency: currency||'USD', category, description: description||'', date, type: type||'expense'
+        }));
+      } else if (ext === 'csv') {
+        const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+        for (let i = 1; i < lines.length; i++) {
+          const t = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/); if (t.length < 5) continue;
+          const amt = parseFloat(t[4]?.trim());
+          if (t[0]?.trim() && t[2]?.trim() && !isNaN(amt)) {
+            items.push({ date: t[0].trim(), type: t[1]?.trim().toLowerCase() === 'income' ? 'income' : 'expense', category: t[2].trim(), description: t[3]?.trim().replace(/^"|"$/g,'').replace(/""/g,'"') || '', amount: amt, currency: t[5]?.trim().toUpperCase() || 'USD' });
+          }
         }
-
-        // ==========================================
-        // FX EXCHANGE ENGINE (REFACTORED)
-        // ==========================================
-        function loadFxRates() {
-            const saved = localStorage.getItem('lc_fxRates');
-            if (saved) {
-                try { _fxRates = { ..._defaultFxRates, ...JSON.parse(saved) }; } catch(e) { console.error(e); }
-            }
-            document.getElementById('inputCustomMMK').value = _fxRates.MMK;
-            
-            // Calculate 1 THB = ? MMK based on internal rates
-            // If 1 USD = MMK, and 1 USD = THB, then 1 THB = MMK / THB
-            const thbToMmk = (_fxRates.MMK / _fxRates.THB).toFixed(2);
-            document.getElementById('inputCustomTHB_MMK').value = parseFloat(thbToMmk);
-            
-            updateDerivedRateDisplay();
-        }
-
-        function updateDerivedRateDisplay() {
-            const usdMmk = parseFloat(document.getElementById('inputCustomMMK').value) || _fxRates.MMK;
-            const thbMmk = parseFloat(document.getElementById('inputCustomTHB_MMK').value) || (_fxRates.MMK / _fxRates.THB);
-            
-            // Derive USD -> THB for display: 1 USD = (usdMmk / thbMmk) THB
-            const usdToThb = (usdMmk / thbMmk).toFixed(2);
-            
-            document.getElementById('derivedRateDisplay').innerHTML =
-                `<span class="font-bold text-blue-600 dark:text-blue-400">1 USD</span> ≈ <span class="font-bold">${usdToThb} THB</span>`;
-        }
-
-        document.getElementById('inputCustomMMK').addEventListener('input', updateDerivedRateDisplay);
-        document.getElementById('inputCustomTHB_MMK').addEventListener('input', updateDerivedRateDisplay);
-
-        function toggleFxSettings() {
-            const d = document.getElementById('fxSettingsDropdown');
-            const isOpen = !d.classList.contains('opacity-0');
-            if (isOpen) {
-                d.classList.add('opacity-0', 'pointer-events-none', 'scale-95', '-translate-y-1');
-            } else {
-                d.classList.remove('opacity-0', 'pointer-events-none', 'scale-95', '-translate-y-1');
-                loadFxRates(); // refresh UI to match current memory
-            }
-        }
-
-        window.addEventListener('click', function(e) {
-            const d = document.getElementById('fxSettingsDropdown');
-            const btn = document.getElementById('fxSettingsBtn');
-            if (!d.contains(e.target) && !btn.contains(e.target)) {
-                d.classList.add('opacity-0', 'pointer-events-none', 'scale-95', '-translate-y-1');
-            }
-        });
-
-        function applyFxRates() {
-            const usdMmk = parseFloat(document.getElementById('inputCustomMMK').value);
-            const thbMmk = parseFloat(document.getElementById('inputCustomTHB_MMK').value);
-            
-            if (isNaN(usdMmk) || usdMmk <= 0 || isNaN(thbMmk) || thbMmk <= 0) {
-                showToast('⚠️ Enter valid rates above 0.');
-                return;
-            }
-            
-            _fxRates.MMK = usdMmk;
-            _fxRates.THB = usdMmk / thbMmk; // Calculate and store THB relative to USD base
-            
-            localStorage.setItem('lc_fxRates', JSON.stringify({ MMK: _fxRates.MMK, THB: _fxRates.THB }));
-            toggleFxSettings();
-            updateMetrics(); renderCharts(); renderLedgerTable(_filteredData);
-            showToast(`✓ Applied: 1 USD = ${usdMmk} MMK | 1 THB = ${thbMmk} MMK`);
-        }
-
-        function resetFxRates() {
-            _fxRates.MMK = _defaultFxRates.MMK;
-            _fxRates.THB = _defaultFxRates.THB;
-            loadFxRates();
-            localStorage.removeItem('lc_fxRates');
-            updateMetrics(); renderCharts(); renderLedgerTable(_filteredData);
-            showToast('↺ Rates reset to defaults');
-        }
-
-        function convertCurrency(amt, fromCurrency, toCurrency) {
-            const f = (fromCurrency || 'USD').toUpperCase();
-            const t = (toCurrency || 'USD').toUpperCase();
-            if (f === t) return amt;
-            const amountInUSD = amt / (_fxRates[f] || 1);
-            return amountInUSD * (_fxRates[t] || 1);
-        }
-
-        function formatCurrencyDisplay(amt, currencyCode) {
-            const symbols = { USD: '$', MMK: 'Ks ', THB: '฿', CNY: '¥' };
-            const symbol = symbols[currencyCode] || '$';
-            if (currencyCode === 'MMK' && Math.abs(amt) >= 100000) {
-                return `${symbol}${(amt / 1000000).toFixed(2)}M`;
-            }
-            return `${symbol}${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amt)}`;
-        }
-
-        function handleGlobalCurrencyChange() {
-            _globalDisplayCurrency = document.getElementById('globalCurrencySelect').value;
-            document.getElementById('thGlobalAmountLabel').innerText = `Converted (${_globalDisplayCurrency})`;
-            document.getElementById('chartSecondaryUnitLabel').innerText = _globalDisplayCurrency;
-            updateMetrics(); renderCharts(); renderLedgerTable(_filteredData);
-        }
-
-        // ==========================================
-        // TEMPORAL ENGINE
-        // ==========================================
-        function initializeDefaultPickerValues() {
-            const now = new Date();
-            document.getElementById('customRangeStart').value = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0,10);
-            document.getElementById('customRangeEnd').value = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0,10);
-            document.getElementById('pickerSpecificMonth').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-            document.getElementById('pickerSpecificWeek').value = getIsoWeekString(now);
-        }
-
-        function populateSpecificYearDropdownOptions() {
-            const sel = document.getElementById('pickerSpecificYear');
-            const cy = new Date().getFullYear();
-            sel.innerHTML = Array.from({length: 9}, (_, i) => cy - i).map(y => `<option value="${y}">${y}</option>`).join('');
-        }
-
-        function getIsoWeekString(d) {
-            const dt = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-            const day = dt.getUTCDay() || 7;
-            dt.setUTCDate(dt.getUTCDate() + 4 - day);
-            const yearStart = new Date(Date.UTC(dt.getUTCFullYear(),0,1));
-            const weekNo = Math.ceil((((dt - yearStart) / 86400000) + 1)/7);
-            return `${dt.getUTCFullYear()}-W${String(weekNo).padStart(2,'0')}`;
-        }
-
-        function handlePrimaryTimeframeChange() {
-            const sel = document.getElementById('primaryTimeframeSelector').value;
-            ['pickerSpecificWeek','pickerSpecificMonth','pickerSpecificYear','pickerCustomRange'].forEach(id => document.getElementById(id).classList.add('hidden'));
-            if (sel === 'specific-week') document.getElementById('pickerSpecificWeek').classList.remove('hidden');
-            if (sel === 'specific-month') document.getElementById('pickerSpecificMonth').classList.remove('hidden');
-            if (sel === 'specific-year') document.getElementById('pickerSpecificYear').classList.remove('hidden');
-            if (sel === 'custom-range') document.getElementById('pickerCustomRange').classList.remove('hidden');
-            executeDataPipelineFilter();
-        }
-
-        function executeDataPipelineFilter() {
-            const mode = document.getElementById('primaryTimeframeSelector').value;
-            const titleEl = document.getElementById('activeRangeDisplayTitle');
-            const now = new Date();
-            let filteredSet = [..._data];
-            let label = "";
-
-            if (mode === 'current-week') {
-                const sow = new Date(now); sow.setDate(now.getDate() - now.getDay()); sow.setHours(0,0,0,0);
-                filteredSet = filteredSet.filter(e => new Date(e.date) >= sow && new Date(e.date) <= now);
-                label = "Current Week";
-            } else if (mode === 'current-month') {
-                filteredSet = filteredSet.filter(e => new Date(e.date).getMonth() === now.getMonth() && new Date(e.date).getFullYear() === now.getFullYear());
-                label = `${now.toLocaleString('default', { month: 'long' })} ${now.getFullYear()}`;
-            } else if (mode === 'current-year') {
-                filteredSet = filteredSet.filter(e => new Date(e.date).getFullYear() === now.getFullYear());
-                label = `Year ${now.getFullYear()}`;
-            } else if (mode === 'all-time') {
-                label = "All Time Record";
-            } else if (mode === 'specific-week') {
-                const wv = document.getElementById('pickerSpecificWeek').value;
-                if (wv) { filteredSet = filteredSet.filter(e => getIsoWeekString(new Date(e.date)) === wv); label = `Week ${wv}`; }
-            } else if (mode === 'specific-month') {
-                const mv = document.getElementById('pickerSpecificMonth').value;
-                if (mv) { filteredSet = filteredSet.filter(e => e.date.slice(0,7) === mv); const pm = new Date(mv + '-02'); label = `${pm.toLocaleString('default',{month:'long'})} ${pm.getFullYear()}`; }
-            } else if (mode === 'specific-year') {
-                const yv = document.getElementById('pickerSpecificYear').value;
-                if (yv) { filteredSet = filteredSet.filter(e => e.date.slice(0,4) === yv); label = `Year ${yv}`; }
-            } else if (mode === 'custom-range') {
-                const s = document.getElementById('customRangeStart').value;
-                const p = document.getElementById('customRangeEnd').value;
-                if (s && p) { filteredSet = filteredSet.filter(e => { const t = new Date(e.date); return t >= new Date(s) && t <= new Date(p); }); label = `${s} → ${p}`; }
-            }
-
-            titleEl.innerText = label || "Select a range";
-            _activeWorkspaceData = filteredSet;
-            _filteredData = [..._activeWorkspaceData];
-            _currentPage = 1;
-            updateMetrics(); renderCharts(); renderLedgerTable(_filteredData);
-        }
-
-        // ==========================================
-        // CATEGORIES
-        // ==========================================
-        function saveCategories() { localStorage.setItem('lc_categories', JSON.stringify(_categories)); }
-        function loadCategories() {
-            const s = localStorage.getItem('lc_categories');
-            if (s) { try { _categories = JSON.parse(s); } catch(e) {} }
-        }
-        function populateCategories() {
-            document.getElementById('expCategory').innerHTML = _categories.map(c => `<option value="${c}">${c}</option>`).join('');
-        }
-        function manageCategories() {
-            if (!_isAdminMode) return showToast('Admin mode required');
-            const res = prompt('Categories (comma-separated):', _categories.join(', '));
-            if (res) { _categories = res.split(',').map(s => s.trim()).filter(Boolean); saveCategories(); populateCategories(); }
-        }
-
-        // ==========================================
-        // THEME
-        // ==========================================
-        if (window.matchMedia('(prefers-color-scheme: dark)').matches) toggleTheme();
-        function toggleTheme() {
-            document.documentElement.classList.toggle('dark');
-            const isDark = document.documentElement.classList.contains('dark');
-            document.getElementById('themeIcon').innerHTML = isDark
-                ? `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M16.243 17.657l.707.707M6.343 6.343l.707-.707M14.25 12a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/>`
-                : `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.75A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/>`;
-            if (lineChartInstance) renderCharts();
-        }
-
-        // ==========================================
-        // CRYPTO + VAULT
-        // ==========================================
-        function deriveCryptoKey(passcode, saltHex) {
-            const salt = CryptoJS.enc.Hex.parse(saltHex);
-            return CryptoJS.PBKDF2(passcode, salt, { keySize: 256/32, iterations: 1200 }).toString(CryptoJS.enc.Hex);
-        }
-        function setupVault() {
-            const url = document.getElementById('setupUrl').value.trim();
-            const key = document.getElementById('setupKey').value.trim();
-            const pass = document.getElementById('setupPasscode').value.trim();
-            if (!url || !key || !pass) return showToast('All fields required.');
-            _masterPasscode = pass;
-            const saltHex = CryptoJS.lib.WordArray.random(128/8).toString(CryptoJS.enc.Hex);
-            const encKey = deriveCryptoKey(pass, saltHex);
-            const cipher = CryptoJS.AES.encrypt(JSON.stringify({ url, key }), encKey).toString();
-            localStorage.setItem('lc_vault', cipher);
-            localStorage.setItem('lc_vault_salt', saltHex);
-            initSupabase(url, key);
-        }
-        function unlockVault() {
-            const pass = document.getElementById('vaultPasscode').value.trim();
-            try {
-                const encKey = deriveCryptoKey(pass, localStorage.getItem('lc_vault_salt'));
-                const bytes = CryptoJS.AES.decrypt(localStorage.getItem('lc_vault'), encKey);
-                const d = JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
-                if (d.url && d.key) { _masterPasscode = pass; initSupabase(d.url, d.key); }
-                else throw new Error();
-            } catch { showToast('⚠️ Invalid passcode. Decryption failed.'); }
-        }
-        function resetVault() {
-            if (confirm('Clear saved credentials and start over?')) {
-                ['lc_vault','lc_vault_salt'].forEach(k => localStorage.removeItem(k));
-                location.reload();
-            }
-        }
-        function initSupabase(url, key) {
-            try {
-                _sb = window.supabase.createClient(url, key);
-                document.getElementById('vaultModal').classList.add('opacity-0', 'pointer-events-none');
-                setTimeout(() => document.getElementById('vaultModal').classList.add('hidden'), 300);
-                _isAdminMode = true; evalAdminInterfaceElements();
-                syncRead();
-            } catch(e) { showToast('Connection error: ' + e.message); }
-        }
-        function lockAdminSession() {
-            if (!_isAdminMode) {
-                const pass = prompt('Enter admin passcode:');
-                if (pass === _masterPasscode && pass !== '') { _isAdminMode = true; evalAdminInterfaceElements(); }
-                else if (pass !== null) showToast('⚠️ Incorrect passcode.');
-            } else { _isAdminMode = false; evalAdminInterfaceElements(); }
-        }
-        function evalAdminInterfaceElements() {
-            const btn = document.getElementById('adminStatusBtn');
-            const container = document.getElementById('formContainer');
-            if (_isAdminMode) {
-                btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg><span>Admin</span>';
-                btn.className = 'hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-colors text-sm font-bold';
-                container.classList.remove('opacity-40', 'pointer-events-none');
-                document.querySelectorAll('.admin-element').forEach(t => t.classList.remove('opacity-0','pointer-events-none'));
-            } else {
-                btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg><span>Viewer</span>';
-                btn.className = 'hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20 hover:bg-amber-100 dark:hover:bg-amber-500/20 transition-colors text-sm font-bold';
-                container.classList.add('opacity-40','pointer-events-none');
-                document.querySelectorAll('.admin-element').forEach(t => { if (t.tagName !== 'DIV') t.classList.add('opacity-0','pointer-events-none'); });
-                resetForm();
-            }
-            renderLedgerTable(_filteredData);
-        }
-
-        // ==========================================
-        // SYNC
-        // ==========================================
-        async function syncRead() {
-            if (!_sb) return;
-            const { data, error } = await _sb.from('expenses').select('*').order('date', { ascending: false });
-            if (error) return console.error(error);
-            _data = data;
-            executeDataPipelineFilter();
-            const now = new Date();
-            const badge = document.getElementById('syncBadge');
-            badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Synced ${now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`;
-            badge.classList.remove('hidden');
-        }
-
-        // ==========================================
-        // METRICS
-        // ==========================================
-        function updateMetrics() {
-            let inc = 0, exp = 0;
-            _activeWorkspaceData.forEach(e => {
-                const amt = convertCurrency(parseFloat(e.amount), e.currency || 'USD', _globalDisplayCurrency);
-                if ((e.type || 'expense') === 'income') inc += amt; else exp += amt;
-            });
-            const net = inc - exp;
-            document.getElementById('statIncome').innerText = formatCurrencyDisplay(inc, _globalDisplayCurrency);
-            document.getElementById('statExpense').innerText = formatCurrencyDisplay(exp, _globalDisplayCurrency);
-            const netEl = document.getElementById('statNetFlow');
-            netEl.innerText = formatCurrencyDisplay(net, _globalDisplayCurrency);
-            netEl.className = `text-2xl sm:text-3xl font-bold tracking-tight ${net >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
-            document.getElementById('statForecast').innerText = formatCurrencyDisplay(calculateContextualWindowForecast(exp), _globalDisplayCurrency);
-        }
-
-        function calculateContextualWindowForecast(currentSpend) {
-            const mode = document.getElementById('primaryTimeframeSelector').value;
-            const now = new Date();
-            if (mode === 'current-month' || mode === 'specific-month') {
-                const day = mode === 'current-month' ? now.getDate() : 15;
-                const total = mode === 'current-month' ? new Date(now.getFullYear(), now.getMonth()+1, 0).getDate() : 30;
-                return (currentSpend / (day||1)) * total;
-            }
-            if (mode === 'current-year' || mode === 'specific-year') {
-                const mo = mode === 'current-year' ? (now.getMonth()+1) : 6;
-                return (currentSpend / mo) * 12;
-            }
-            return currentSpend;
-        }
-
-        // ==========================================
-        // CHARTS
-        // ==========================================
-        function renderCharts() {
-            const isDark = document.documentElement.classList.contains('dark');
-            const textColor = isDark ? '#a1a1aa' : '#71717a';
-            const gridColor = isDark ? '#27272a' : '#f4f4f5';
-            const lc = document.getElementById('lineChartContainer');
-            const pc = document.getElementById('pieChartContainer');
-
-            if (_activeWorkspaceData.length === 0) {
-                lc.classList.add('empty-chart'); pc.classList.add('empty-chart');
-                if (lineChartInstance) lineChartInstance.destroy();
-                if (pieChartInstance) pieChartInstance.destroy();
-                return;
-            }
-            lc.classList.remove('empty-chart'); pc.classList.remove('empty-chart');
-
-            const timelineMap = {};
-            _activeWorkspaceData.forEach(e => {
-                const amt = convertCurrency(parseFloat(e.amount), e.currency || 'USD', _globalDisplayCurrency);
-                const delta = (e.type || 'expense') === 'income' ? amt : -amt;
-                timelineMap[e.date] = (timelineMap[e.date] || 0) + delta;
-            });
-            const sortedDates = Object.keys(timelineMap).sort((a,b) => new Date(a)-new Date(b));
-
-            if (lineChartInstance) lineChartInstance.destroy();
-            const ctxLine = document.getElementById('lineChart').getContext('2d');
-            const gradient = ctxLine.createLinearGradient(0, 0, 0, 400);
-            gradient.addColorStop(0, isDark ? 'rgba(0,113,227,0.3)' : 'rgba(0,113,227,0.15)');
-            gradient.addColorStop(1, 'rgba(0,113,227,0)');
-
-            lineChartInstance = new Chart(ctxLine, {
-                type: 'line',
-                data: {
-                    labels: sortedDates,
-                    datasets: [{
-                        data: sortedDates.map(d => timelineMap[d]),
-                        borderColor: '#0071e3',
-                        backgroundColor: gradient,
-                        borderWidth: 3, pointRadius: 4, pointHoverRadius: 6, pointBackgroundColor: '#ffffff', pointBorderColor: '#0071e3', pointBorderWidth: 2,
-                        tension: 0.4, fill: true
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { 
-                        legend: { display: false }, 
-                        tooltip: {
-                            backgroundColor: isDark ? '#18181b' : '#ffffff',
-                            titleColor: isDark ? '#ffffff' : '#09090b',
-                            bodyColor: isDark ? '#a1a1aa' : '#71717a',
-                            borderColor: gridColor,
-                            borderWidth: 1,
-                            padding: 12,
-                            boxPadding: 6,
-                            callbacks: { label: ctx => formatCurrencyDisplay(ctx.raw, _globalDisplayCurrency) }
-                        }
-                    },
-                    scales: {
-                        x: { grid: { display: false }, ticks: { color: textColor, maxTicksLimit: 7, font: { family: 'Inter', size: 12, weight: 500 } }, border: { display: false } },
-                        y: { grid: { color: gridColor, borderDash: [4,4] }, ticks: { color: textColor, font: { family: 'Inter', size: 12, weight: 500 }, callback: v => formatCurrencyDisplay(v, _globalDisplayCurrency) }, border: { display: false } }
-                    }
-                }
-            });
-
-            const expOnly = _activeWorkspaceData.filter(e => (e.type || 'expense') === 'expense');
-            const catMap = {};
-            expOnly.forEach(e => {
-                const amt = convertCurrency(parseFloat(e.amount), e.currency || 'USD', _globalDisplayCurrency);
-                catMap[e.category] = (catMap[e.category] || 0) + amt;
-            });
-
-            if (pieChartInstance) pieChartInstance.destroy();
-            if (Object.keys(catMap).length === 0) { pc.classList.add('empty-chart'); }
-            else {
-                pc.classList.remove('empty-chart');
-                pieChartInstance = new Chart(document.getElementById('pieChart').getContext('2d'), {
-                    type: 'doughnut',
-                    data: {
-                        labels: Object.keys(catMap),
-                        datasets: [{ data: Object.values(catMap), backgroundColor: PALETTE, borderWidth: 0, hoverOffset: 8 }]
-                    },
-                    options: {
-                        responsive: true, maintainAspectRatio: false, cutout: '75%',
-                        plugins: {
-                            legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, padding: 16, usePointStyle: true, font: { family: 'Inter', size: 12, weight: 500 } } },
-                            tooltip: {
-                                backgroundColor: isDark ? '#18181b' : '#ffffff',
-                                titleColor: isDark ? '#ffffff' : '#09090b',
-                                bodyColor: isDark ? '#a1a1aa' : '#71717a',
-                                borderColor: gridColor, borderWidth: 1, padding: 12,
-                                callbacks: { label: ctx => ` ${formatCurrencyDisplay(ctx.raw, _globalDisplayCurrency)}` } 
-                            }
-                        }
-                    }
-                });
-            }
-
-            renderTextualInfographics(_activeWorkspaceData);
-            detectSpendingSpikes(_activeWorkspaceData);
-        }
-
-        // ==========================================
-        // INFOGRAPHICS & INSIGHTS
-        // ==========================================
-        function renderTextualInfographics(dataset) {
-            const container = document.getElementById('categoryDistributionWidget');
-            if (!container) return;
-            const expOnly = dataset.filter(e => (e.type || 'expense') === 'expense');
-            let total = 0; const catMap = {};
-            expOnly.forEach(e => {
-                const c = convertCurrency(parseFloat(e.amount), e.currency || 'USD', _globalDisplayCurrency);
-                total += c; catMap[e.category] = (catMap[e.category] || 0) + c;
-            });
-            if (total === 0) { container.innerHTML = '<p class="text-sm text-zinc-400 italic">No expenses recorded.</p>'; return; }
-            const items = Object.entries(catMap).map(([cat, amt]) => ({ cat, amt, pct: ((amt/total)*100).toFixed(1) })).sort((a,b) => b.amt - a.amt);
-            container.innerHTML = items.map((item, i) => `
-                <div class="space-y-2">
-                    <div class="flex justify-between text-sm">
-                        <span class="font-semibold text-zinc-700 dark:text-zinc-200 truncate max-w-[55%]">${item.cat}</span>
-                        <span class="text-zinc-500 font-bold flex-shrink-0 ml-2">${item.pct}% <span class="opacity-60 font-medium ml-1">${formatCurrencyDisplay(item.amt, _globalDisplayCurrency)}</span></span>
-                    </div>
-                    <div class="progress-bar">
-                        <div class="progress-fill" style="width: ${item.pct}%; background: ${PALETTE[i % PALETTE.length]}"></div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function detectSpendingSpikes(dataset) {
-            const container = document.getElementById('insightsPanel');
-            if (!container) return;
-            const expOnly = dataset.filter(e => (e.type || 'expense') === 'expense');
-            if (!expOnly.length) { container.innerHTML = `<p class="text-sm text-zinc-400 italic">Gathering data for insights...</p>`; return; }
-
-            let totalConv = 0;
-            const convItems = expOnly.map(e => { const a = convertCurrency(parseFloat(e.amount), e.currency || 'USD', _globalDisplayCurrency); totalConv += a; return { ...e, ca: a }; });
-            const avg = totalConv / expOnly.length;
-            const spikes = convItems.filter(e => e.ca > avg * 2.5);
-
-            let html = '';
-            let incAmt = 0, expAmt = 0;
-            dataset.forEach(e => {
-                const c = convertCurrency(parseFloat(e.amount), e.currency || 'USD', _globalDisplayCurrency);
-                if ((e.type || 'expense') === 'income') incAmt += c; else expAmt += c;
-            });
-
-            if (incAmt > 0) {
-                const rate = (((incAmt - expAmt) / incAmt) * 100).toFixed(1);
-                html += `<div class="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20">
-                    <strong class="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 block mb-1">Savings Rate</strong>
-                    <div class="text-sm text-zinc-700 dark:text-zinc-300"><span class="font-bold text-blue-600 dark:text-blue-400 text-base">${rate}%</span> of incoming cash retained.</div>
-                </div>`;
-            }
-
-            if (spikes.length === 0) {
-                html += `<div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 flex items-start gap-3">
-                    <svg class="w-5 h-5 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span class="text-sm text-emerald-700 dark:text-emerald-400 font-medium">Spending remains within typical, expected parameters.</span>
-                </div>`;
-            } else {
-                html += spikes.slice(0,2).map(item => `
-                    <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-100 dark:border-rose-500/20 flex items-start gap-3">
-                        <svg class="w-5 h-5 text-rose-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                        <div class="text-sm text-zinc-700 dark:text-zinc-300">
-                            <strong class="text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 block mb-1">Anomaly Detected</strong>
-                            <span class="font-bold">${formatCurrencyDisplay(item.ca, _globalDisplayCurrency)}</span> on ${item.category} (${item.date}) is unusually high.
-                        </div>
-                    </div>
-                `).join('');
-            }
-            container.innerHTML = html;
-        }
-
-        // ==========================================
-        // LEDGER TABLE
-        // ==========================================
-        function filterLedger(term) {
-            const t = term.toLowerCase().trim();
-            _filteredData = t ? _activeWorkspaceData.filter(e =>
-                e.category.toLowerCase().includes(t) ||
-                (e.description && e.description.toLowerCase().includes(t)) ||
-                e.amount.toString().includes(t) ||
-                (e.currency && e.currency.toLowerCase().includes(t)) ||
-                e.date.includes(t)
-            ) : [..._activeWorkspaceData];
-            _currentPage = 1;
-            renderLedgerTable(_filteredData);
-        }
-
-        function renderLedgerTable(dataArray = _filteredData) {
-            const tbody = document.getElementById('ledgerBody');
-            document.getElementById('masterCheckbox').checked = false;
-
-            if (dataArray.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-16 text-center text-sm font-medium text-zinc-400">No transactions match your criteria.</td></tr>`;
-                updatePaginationControls(0); evaluateBulkActionToolbarState(); return;
-            }
-
-            const total = dataArray.length;
-            const start = (_currentPage - 1) * _pageSize;
-            const end = Math.min(start + _pageSize, total);
-            const slice = dataArray.slice(start, end);
-
-            tbody.innerHTML = slice.map(e => {
-                const type = e.type || 'expense';
-                const isIncome = type === 'income';
-                const raw = parseFloat(e.amount);
-                const srcCurr = e.currency || 'USD';
-                const converted = convertCurrency(raw, srcCurr, _globalDisplayCurrency);
-
-                return `
-                    <tr>
-                        <td class="px-5 py-4 text-center border-b border-zinc-200 dark:border-zinc-800"><input type="checkbox" data-id="${e.id}" onclick="handleRowCheckboxClick()" class="row-checkbox accent-blue-600 w-4 h-4 cursor-pointer rounded border-zinc-300"></td>
-                        <td class="px-5 py-4 font-semibold text-zinc-700 dark:text-zinc-300 whitespace-nowrap border-b border-zinc-200 dark:border-zinc-800">${e.date}</td>
-                        <td class="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">${e.category}</span>
-                        </td>
-                        <td class="px-5 py-4 text-zinc-500 dark:text-zinc-400 max-w-[150px] truncate hidden md:table-cell font-medium border-b border-zinc-200 dark:border-zinc-800" title="${e.description || ''}">${e.description || '—'}</td>
-                        <td class="px-5 py-4 text-right font-semibold text-zinc-500 whitespace-nowrap border-b border-zinc-200 dark:border-zinc-800">${formatCurrencyDisplay(raw, srcCurr)}</td>
-                        <td class="px-5 py-4 text-right font-bold whitespace-nowrap border-b border-zinc-200 dark:border-zinc-800 ${isIncome ? 'text-emerald-500' : 'text-zinc-900 dark:text-white'}">
-                            ${isIncome ? '+' : '−'} ${formatCurrencyDisplay(converted, _globalDisplayCurrency)}
-                        </td>
-                        <td class="px-5 py-4 text-center admin-element ${_isAdminMode ? '' : 'opacity-0 pointer-events-none'} whitespace-nowrap border-b border-zinc-200 dark:border-zinc-800">
-                            <button onclick="prepEdit('${e.id}')" class="text-xs font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 mr-3 transition-colors">Edit</button>
-                            <button onclick="deleteItem('${e.id}')" class="text-xs font-bold text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors">Delete</button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-
-            updatePaginationControls(total, start, end);
-            evaluateBulkActionToolbarState();
-        }
-
-        function updatePaginationControls(total, start=0, end=0) {
-            const info = document.getElementById('paginationInfo');
-            const prev = document.getElementById('btnPrevPage');
-            const next = document.getElementById('btnNextPage');
-            if (total === 0) { info.innerText = '0 entries'; prev.disabled = true; next.disabled = true; return; }
-            info.innerText = `${start+1} – ${end} OF ${total}`;
-            prev.disabled = (_currentPage === 1);
-            next.disabled = (end >= total);
-        }
-
-        function changePage(dir) { _currentPage += dir; renderLedgerTable(_filteredData); }
-
-        function toggleSelectAllRows(master) {
-            document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = master.checked);
-            evaluateBulkActionToolbarState();
-        }
-        function handleRowCheckboxClick() {
-            const all = document.querySelectorAll('.row-checkbox').length;
-            const checked = document.querySelectorAll('.row-checkbox:checked').length;
-            document.getElementById('masterCheckbox').checked = (all === checked);
-            evaluateBulkActionToolbarState();
-        }
-        function evaluateBulkActionToolbarState() {
-            const count = document.querySelectorAll('.row-checkbox:checked').length;
-            const btn = document.getElementById('bulkDeleteBtn');
-            if (_isAdminMode && count > 0) { btn.classList.remove('hidden'); btn.classList.add('flex'); document.getElementById('bulkSelectCount').innerText = count; }
-            else { btn.classList.add('hidden'); btn.classList.remove('flex'); }
-        }
-
-        async function handleBulkDelete() {
-            if (!_isAdminMode || !_sb) return;
-            const ids = Array.from(document.querySelectorAll('.row-checkbox:checked')).map(cb => cb.getAttribute('data-id'));
-            if (!ids.length || !confirm(`Permanently delete ${ids.length} transaction(s)?`)) return;
-            const { error } = await _sb.from('expenses').delete().in('id', ids);
-            if (error) showToast('Delete error: ' + error.message);
-            else { showToast(`✓ Deleted ${ids.length} records`); await syncRead(); }
-        }
-
-        // ==========================================
-        // FORM
-        // ==========================================
-        function setFormType(type) {
-            document.getElementById('expType').value = type;
-            const eBtn = document.getElementById('typeBtnExpense');
-            const iBtn = document.getElementById('typeBtnIncome');
-            if (type === 'expense') {
-                eBtn.className = 'py-2.5 text-sm rounded-lg transition-all type-active';
-                iBtn.className = 'py-2.5 text-sm rounded-lg transition-all text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 font-medium';
-            } else {
-                iBtn.className = 'py-2.5 text-sm rounded-lg transition-all type-active';
-                eBtn.className = 'py-2.5 text-sm rounded-lg transition-all text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 font-medium';
-            }
-        }
-
-        async function handleFormSubmit(e) {
-            e.preventDefault();
-            if (!_isAdminMode || !_sb) return;
-            const id = document.getElementById('editId').value;
-            const payload = {
-                amount: parseFloat(document.getElementById('expAmount').value),
-                currency: document.getElementById('expCurrency').value,
-                category: document.getElementById('expCategory').value,
-                description: document.getElementById('expDesc').value.trim(),
-                date: document.getElementById('expDate').value,
-                type: document.getElementById('expType').value
-            };
-            const btn = document.getElementById('submitFormBtn');
-            btn.disabled = true; btn.innerText = 'Saving…';
-            let err;
-            if (id) { const r = await _sb.from('expenses').update(payload).eq('id', id); err = r.error; }
-            else { const r = await _sb.from('expenses').insert([payload]); err = r.error; }
-            btn.disabled = false; btn.innerText = id ? 'Update Transaction' : 'Save Transaction';
-            if (err) showToast('Error: ' + err.message);
-            else { resetForm(); showToast('✓ Record Saved'); await syncRead(); }
-        }
-
-        function prepEdit(id) {
-            const item = _data.find(e => e.id === id); if (!item) return;
-            document.getElementById('editId').value = item.id;
-            document.getElementById('expAmount').value = item.amount;
-            document.getElementById('expCurrency').value = item.currency || 'USD';
-            document.getElementById('expCategory').value = item.category;
-            document.getElementById('expDesc').value = item.description || '';
-            document.getElementById('expDate').value = item.date;
-            setFormType(item.type || 'expense');
-            document.getElementById('formTitle').innerText = 'Edit Transaction';
-            document.getElementById('submitFormBtn').innerText = 'Update Transaction';
-            document.getElementById('cancelEditBtn').classList.remove('hidden');
-            document.getElementById('formContainer').scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        function resetForm() {
-            document.getElementById('editId').value = '';
-            document.getElementById('expenseForm').reset();
-            document.getElementById('expDate').valueAsDate = new Date();
-            document.getElementById('formTitle').innerText = 'Add Transaction';
-            document.getElementById('submitFormBtn').innerText = 'Save Transaction';
-            document.getElementById('cancelEditBtn').classList.add('hidden');
-            setFormType('expense');
-        }
-
-        async function deleteItem(id) {
-            if (!_isAdminMode || !confirm('Permanently delete this entry?')) return;
-            const { error } = await _sb.from('expenses').delete().eq('id', id);
-            if (error) showToast('Delete error: ' + error.message);
-            else { showToast('✓ Deleted'); await syncRead(); }
-        }
-
-        // ==========================================
-        // EXPORT / IMPORT
-        // ==========================================
-        function exportData(format = 'json') {
-            if (_activeWorkspaceData.length === 0) return showToast('No data available to export.');
-            let content, ext, mime;
-            if (format === 'json') {
-                content = JSON.stringify(_activeWorkspaceData, null, 2); ext = 'json'; mime = 'application/json';
-            } else {
-                const headers = ['date','type','category','description','amount','currency'];
-                const rows = [headers.join(','), ..._activeWorkspaceData.map(i => [i.date, i.type||'expense', i.category, `"${(i.description||'').replace(/"/g,'""')}"`, i.amount, i.currency||'USD'].join(','))];
-                content = rows.join('\n'); ext = 'csv'; mime = 'text/csv';
-            }
-            const url = URL.createObjectURL(new Blob([content], { type: mime }));
-            Object.assign(document.createElement('a'), { href: url, download: `ledger_export.${ext}` }).click();
-            URL.revokeObjectURL(url);
-            showToast(`✓ Exported successfully`);
-        }
-
-        async function importData(event) {
-            if (!_isAdminMode) return showToast('Admin mode required.');
-            const file = event.target.files[0]; if (!file) return;
-            const ext = file.name.split('.').pop().toLowerCase();
-            const reader = new FileReader();
-            reader.onload = async function(e) {
-                try {
-                    let items = [];
-                    if (ext === 'json') {
-                        items = JSON.parse(e.target.result).map(({amount, currency, category, description, date, type}) => ({
-                            amount: parseFloat(amount), currency: currency||'USD', category, description: description||'', date, type: type||'expense'
-                        }));
-                    } else if (ext === 'csv') {
-                        const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
-                        for (let i = 1; i < lines.length; i++) {
-                            const t = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/); if (t.length < 5) continue;
-                            const amt = parseFloat(t[4]?.trim());
-                            if (t[0]?.trim() && t[2]?.trim() && !isNaN(amt)) {
-                                items.push({ date: t[0].trim(), type: t[1]?.trim().toLowerCase() === 'income' ? 'income' : 'expense', category: t[2].trim(), description: t[3]?.trim().replace(/^"|"$/g,'').replace(/""/g,'"') || '', amount: amt, currency: t[5]?.trim().toUpperCase() || 'USD' });
-                            }
-                        }
-                    }
-                    if (!items.length) throw new Error('No valid records found in file.');
-                    const { error } = await _sb.from('expenses').insert(items);
-                    if (error) throw error;
-                    await syncRead();
-                    showToast(`✓ Imported ${items.length} records`);
-                } catch (err) { showToast('Import error: ' + err.message); }
-            };
-            reader.readAsText(file); event.target.value = '';
-        }
-    </script>
+      }
+      if (!items.length) throw new Error('No valid records found in file.');
+      const { error } = await _sb.from('expenses').insert(items);
+      if (error) throw error;
+      await syncRead();
+      showToast(`Imported ${items.length} records`);
+    } catch (err) { showToast('Import error: ' + err.message); }
+  };
+  reader.readAsText(file); event.target.value = '';
+}
+</script>
 </body>
 </html>
