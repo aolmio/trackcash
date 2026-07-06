@@ -10,6 +10,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
 <style>
 :root{
   --paper:#EEF2EA;
@@ -60,6 +61,7 @@ body{
   color:var(--ink);
   background:var(--paper);
   min-height:100vh;
+  overflow-x:hidden;
 }
 a{color:inherit;}
 button{font-family:inherit;}
@@ -97,6 +99,15 @@ input,select,textarea{font-family:inherit;}
 .fw-6{font-weight:600;}
 .fw-7{font-weight:700;}
 .fw-8{font-weight:800;}
+
+.top-row > *{ min-width:0; }
+.stat-strip > *{ min-width:0; }
+.chart-cols > *{ min-width:0; }
+.analysis-cols > *{ min-width:0; }
+.workspace > *{ min-width:0; }
+.ledger-row{ min-width:0; }
+.ledger-row > *{ min-width:0; }
+canvas{ max-width:100%; }
 
 .wrap-page{max-width:1280px; margin:0 auto; padding:0 clamp(16px,4vw,28px);}
 
@@ -170,6 +181,9 @@ html.dark #toast .bar{ background:#DEE3D3; color:#14170F; }
 
 header{ position:sticky; top:0; z-index:50; background:var(--paper); border-bottom:1px solid var(--rule); }
 .topbar-inner{ height:54px; }
+@media(max-width:420px){
+  .topbar-inner{ height:auto; min-height:54px; flex-wrap:wrap; gap:8px 14px; padding:10px 0; }
+}
 .brand-word{ font-family:var(--serif); font-style:italic; font-weight:600; font-size:21px; }
 .hairline-select{
   appearance:none; -webkit-appearance:none; background:transparent; border:none;
@@ -248,11 +262,14 @@ html.dark .range-row button.active{ color:var(--brass); }
 .ledger-actions{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
 .search-input{ width:160px; }
 
+.ledger-table-scroll{ overflow-x:auto; }
+
 .ledger-head{
   display:none;
   padding:8px 0; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint);
   border-bottom:1px solid var(--rule-strong);
-  grid-template-columns:22px 84px 140px 1fr 130px 150px 84px; gap:10px; align-items:center;
+  grid-template-columns:20px 66px 112px 1fr 92px 116px 64px; gap:8px; align-items:center;
+  min-width:640px;
 }
 @media(min-width:860px){ .ledger-head{ display:grid; } }
 
@@ -284,11 +301,12 @@ html.dark .range-row button.active{ color:var(--brass); }
 
 @media(min-width:860px){
   .ledger-row{
-    grid-template-columns:22px 84px 140px 1fr 130px 150px 84px;
+    grid-template-columns:20px 66px 112px 1fr 92px 116px 64px;
     grid-template-areas:"check date category desc src amount actions";
-    padding:9px 0; gap:10px;
+    padding:9px 0; gap:8px;
+    min-width:640px;
   }
-  .ledger-row .c-src{ display:block; grid-area:src; text-align:right; font-size:12px; color:var(--ink-soft); font-family:var(--mono); }
+  .ledger-row .c-src{ display:block; grid-area:src; text-align:right; font-size:11.5px; color:var(--ink-soft); font-family:var(--mono); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .ledger-row .c-actions{ margin-top:0; justify-content:center; }
 }
 
@@ -473,8 +491,12 @@ input[type="checkbox"]:hover{ outline:2px solid var(--rule-strong); outline-offs
           <div>
             <div class="flex items-baseline justify-between">
               <h4 class="section-title">Cashflow timeline</h4>
-              <span id="chartSecondaryUnitLabel" class="mono muted text-sm">USD</span>
+              <div class="flex items-center gap-3">
+                <span id="chartSecondaryUnitLabel" class="mono muted text-sm">USD</span>
+                <button onclick="resetTimelineZoom()" class="textlink text-xs">reset zoom</button>
+              </div>
             </div>
+            <p class="muted text-xs mt-1" id="zoomHint">Scroll or pinch to zoom in, drag to pan.</p>
             <div id="lineChartContainer" class="chart-box"><canvas id="lineChart"></canvas></div>
           </div>
           <div>
@@ -584,17 +606,19 @@ input[type="checkbox"]:hover{ outline:2px solid var(--rule-strong); outline-offs
             </div>
           </div>
 
-          <div class="ledger-head">
-            <span><input type="checkbox" id="masterCheckbox" onclick="toggleSelectAllRows(this)"></span>
-            <span>Date</span>
-            <span>Category</span>
-            <span>Description</span>
-            <span style="text-align:right;">Source</span>
-            <span style="text-align:right;" id="thGlobalAmountLabel">Converted</span>
-            <span style="text-align:center;" class="admin-element">Actions</span>
-          </div>
+          <div class="ledger-table-scroll">
+            <div class="ledger-head">
+              <span><input type="checkbox" id="masterCheckbox" onclick="toggleSelectAllRows(this)"></span>
+              <span>Date</span>
+              <span>Category</span>
+              <span>Description</span>
+              <span style="text-align:right;">Source</span>
+              <span style="text-align:right;" id="thGlobalAmountLabel">Converted</span>
+              <span style="text-align:center;" class="admin-element">Actions</span>
+            </div>
 
-          <div class="ledger-body" id="ledgerBody"></div>
+            <div class="ledger-body" id="ledgerBody"></div>
+          </div>
 
           <div class="pager">
             <span id="paginationInfo" class="small-caps">0 entries</span>
@@ -615,6 +639,11 @@ input[type="checkbox"]:hover{ outline:2px solid var(--rule-strong); outline-offs
 <button id="fab" class="fab hidden" onclick="openFormSheet()">+</button>
 
 <script>
+if (window.Chart) {
+  const zoomPluginRef = window.ChartZoom || window['chartjs-plugin-zoom'];
+  if (zoomPluginRef) Chart.register(zoomPluginRef);
+}
+
 let _sb = null;
 let _data = [];
 let _activeWorkspaceData = [];
@@ -974,7 +1003,10 @@ function evalAdminInterfaceElements() {
   renderLedgerTable(_filteredData);
 }
 
+function isMobileLayout() { return window.innerWidth < 960; }
+
 function openFormSheet() {
+  if (!isMobileLayout()) return;
   document.getElementById('formContainer').classList.add('open');
   document.getElementById('sheetScrim').classList.add('show');
   document.getElementById('sheetCloseBtn').classList.remove('hidden');
@@ -982,6 +1014,7 @@ function openFormSheet() {
 function closeFormSheet() {
   document.getElementById('formContainer').classList.remove('open');
   document.getElementById('sheetScrim').classList.remove('show');
+  document.getElementById('sheetCloseBtn').classList.add('hidden');
 }
 
 async function syncRead() {
@@ -1072,6 +1105,10 @@ function calculateContextualWindowForecast(currentSpend) {
   return currentSpend;
 }
 
+function resetTimelineZoom() {
+  if (lineChartInstance && typeof lineChartInstance.resetZoom === 'function') lineChartInstance.resetZoom();
+}
+
 function renderCharts() {
   if (document.getElementById('chartsSectorBody').classList.contains('collapsed')) return;
   const isDark = document.documentElement.classList.contains('dark');
@@ -1121,6 +1158,16 @@ function renderCharts() {
           bodyColor: isDark ? '#A2AA95' : '#5B6459',
           borderColor: gridColor, borderWidth: 1, padding: 10,
           callbacks: { label: ctx => formatCurrencyDisplay(ctx.raw, _globalDisplayCurrency) }
+        },
+        zoom: {
+          pan: { enabled: true, mode: 'x', modifierKey: null },
+          zoom: {
+            wheel: { enabled: true, speed: 0.1 },
+            pinch: { enabled: true },
+            drag: { enabled: false },
+            mode: 'x'
+          },
+          limits: { x: { minRange: 2 } }
         }
       },
       scales: {
