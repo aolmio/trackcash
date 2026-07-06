@@ -20,6 +20,7 @@
   --rule:#C7D1BE;
   --rule-strong:#A9B69C;
   --forest:#1F5C3C;
+  --forest-rgb:31,92,60;
   --rust:#A63A25;
   --brass:#8A6A22;
   --paper-solid:#F6F8F3;
@@ -27,6 +28,11 @@
   --serif:'Fraunces', serif;
   --sans:'Inter', sans-serif;
   --mono:'IBM Plex Mono', monospace;
+  --heat-1:#DCE6D6;
+  --heat-2:#AECBAA;
+  --heat-3:#7AAD7E;
+  --heat-4:#448458;
+  --heat-5:#1F5C3C;
 }
 html.dark{
   --paper:#14170F;
@@ -37,9 +43,15 @@ html.dark{
   --rule:#333A26;
   --rule-strong:#454E32;
   --forest:#5FBE86;
+  --forest-rgb:95,190,134;
   --rust:#E27B5C;
   --brass:#D8B463;
   --paper-solid:#191D13;
+  --heat-1:#232A1C;
+  --heat-2:#31462F;
+  --heat-3:#3D6242;
+  --heat-4:#4C8F5B;
+  --heat-5:#5FBE86;
 }
 *{box-sizing:border-box;}
 body{
@@ -58,15 +70,35 @@ input,select,textarea{font-family:inherit;}
 .flex{display:flex;}
 .flex-col{display:flex; flex-direction:column;}
 .items-center{align-items:center;}
+.items-start{align-items:flex-start;}
 .items-baseline{align-items:baseline;}
 .justify-between{justify-content:space-between;}
 .wrap{flex-wrap:wrap;}
-.gap-1{gap:5px;} .gap-2{gap:8px;} .gap-3{gap:14px;} .gap-4{gap:18px;}
+.rel{position:relative;}
 .grow{flex:1 1 auto;}
 .hidden{display:none !important;}
 
-.wrap-page{max-width:1280px; margin:0 auto; padding:0 20px;}
-@media(min-width:640px){ .wrap-page{padding:0 28px;} }
+.gap-1{gap:5px;} .gap-2{gap:8px;} .gap-3{gap:14px;} .gap-4{gap:18px;}
+.m-0{margin:0;}
+.mt-1{margin-top:4px;} .mt-2{margin-top:8px;} .mt-3{margin-top:12px;} .mt-4{margin-top:16px;} .mt-5{margin-top:20px;} .mt-6{margin-top:28px;}
+.mb-1{margin-bottom:4px;} .mb-2{margin-bottom:8px;} .mb-3{margin-bottom:12px;} .mb-4{margin-bottom:16px;}
+.w-auto{width:auto;}
+.w-full{width:100%;}
+.flex-1{flex:1;}
+.flex-cancel{flex:0 0 33%;}
+
+.text-xs{font-size:11px;}
+.text-sm{font-size:12px;}
+.text-base{font-size:13px;}
+.text-md{font-size:14px;}
+.text-lg{font-size:16px;}
+.text-xl{font-size:19px;}
+.text-2xl{font-size:20px;}
+.fw-6{font-weight:600;}
+.fw-7{font-weight:700;}
+.fw-8{font-weight:800;}
+
+.wrap-page{max-width:1280px; margin:0 auto; padding:0 clamp(16px,4vw,28px);}
 
 .small-caps{ font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); }
 .serif{ font-family:var(--serif); }
@@ -74,8 +106,10 @@ input,select,textarea{font-family:inherit;}
 .muted{ color:var(--ink-soft); }
 .credit{ color:var(--forest); }
 .debit{ color:var(--rust); }
-.textlink{ background:none; border:none; padding:0; cursor:pointer; font-size:13px; font-weight:600; color:var(--ink-soft); }
-.textlink:hover{ color:var(--ink); }
+.text-accent{ color:var(--forest); }
+.text-danger{ color:var(--rust); }
+.textlink{ background:none; border:none; padding:0; cursor:pointer; font-size:13px; font-weight:600; color:var(--ink-soft); transition:color .15s ease; }
+.textlink:hover{ color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
 
 .field{
   width:100%;
@@ -86,22 +120,44 @@ input,select,textarea{font-family:inherit;}
   padding:10px 12px;
   font-size:14px;
   font-weight:500;
+  transition:border-color .15s ease, box-shadow .15s ease;
 }
-.field:focus{ outline:none; border-color:var(--forest); }
+.field:hover{ border-color:var(--ink-faint); }
+.field:focus{ outline:none; border-color:var(--forest); box-shadow:0 0 0 3px rgba(var(--forest-rgb),.12); }
+.field-auto{ width:auto; }
+.field-currency{ width:92px; flex-shrink:0; font-weight:700; }
+.field-amount{ font-size:16px; font-weight:700; }
 label.field-label{ display:block; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:6px; }
 
 .btn{
   display:inline-flex; align-items:center; justify-content:center; gap:8px;
   font-weight:700; font-size:13.5px; cursor:pointer; border:1px solid transparent;
   border-radius:var(--radius); padding:11px 18px;
+  transition:background-color .15s ease, border-color .15s ease, transform .1s ease, opacity .15s ease;
 }
+.btn:active{ transform:scale(.97); }
 .btn-primary{ background:var(--forest); color:#F3F7EF; }
-.btn-primary:disabled{ opacity:.5; cursor:not-allowed; }
+.btn-primary:hover{ opacity:.92; }
+.btn-primary:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
 .btn-outline{ background:transparent; color:var(--ink); border-color:var(--rule-strong); }
+.btn-outline:hover{ background:var(--paper-2); }
 
 .section{ border-top:1px solid var(--rule); padding-top:16px; }
-.subsection{ border-top:1px dashed var(--rule); padding-top:18px; margin-top:24px; }
+.section-heading{ font-family:var(--serif); font-weight:600; font-size:17px; margin:0; }
 .section-title{ font-family:var(--serif); font-weight:600; font-size:16px; margin:0; }
+.subsection{ border-top:1px dashed var(--rule); padding-top:18px; margin-top:24px; }
+.span-all{ grid-column:1/-1; }
+.collapsible-body.collapsed{ display:none; }
+.collapse-btn{
+  background:none; border:1px solid var(--rule-strong); width:26px; height:26px;
+  display:inline-flex; align-items:center; justify-content:center; cursor:pointer;
+  border-radius:3px; color:var(--ink-soft); flex-shrink:0;
+  transition:background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.collapse-btn:hover{ background:var(--paper-2); color:var(--ink); border-color:var(--ink-faint); }
+.collapse-btn:active{ transform:scale(.93); }
+.chevron{ display:inline-block; font-size:11px; line-height:1; transition:transform .2s ease; }
+.collapse-btn[aria-expanded="false"] .chevron{ transform:rotate(-90deg); }
 
 #toast{
   position:fixed; top:0; left:0; right:0; z-index:200;
@@ -109,19 +165,18 @@ label.field-label{ display:block; font-size:11px; font-weight:700; letter-spacin
   transform:translateY(-100%); transition:transform .25s ease;
 }
 #toast.show{ transform:translateY(0); }
-#toast .bar{
-  background:var(--ink); color:var(--paper); font-weight:600; font-size:13px;
-  padding:11px 22px; width:100%; text-align:center;
-}
+#toast .bar{ background:var(--ink); color:var(--paper); font-weight:600; font-size:13px; padding:11px 22px; width:100%; text-align:center; }
 html.dark #toast .bar{ background:#DEE3D3; color:#14170F; }
 
-header{ border-bottom:1px solid var(--rule); }
+header{ position:sticky; top:0; z-index:50; background:var(--paper); border-bottom:1px solid var(--rule); }
+.topbar-inner{ height:54px; }
 .brand-word{ font-family:var(--serif); font-style:italic; font-weight:600; font-size:21px; }
 .hairline-select{
   appearance:none; -webkit-appearance:none; background:transparent; border:none;
   border-bottom:1px solid var(--rule-strong); color:var(--forest); font-weight:700; font-size:13px;
-  padding:2px 14px 4px 0; cursor:pointer;
+  padding:2px 14px 4px 0; cursor:pointer; transition:border-color .15s ease;
 }
+.hairline-select:hover{ border-color:var(--ink-faint); }
 html.dark .hairline-select{ color:var(--brass); }
 
 .pop{
@@ -133,54 +188,71 @@ html.dark .hairline-select{ color:var(--brass); }
 .pop.open{ opacity:1; pointer-events:auto; transform:translateY(0); }
 
 .range-row{ display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; font-size:13.5px; font-weight:600; color:var(--ink-faint); }
-.range-row button{ background:none; border:none; padding:0; cursor:pointer; font:inherit; color:var(--ink-faint); }
+.range-row button{ background:none; border:none; padding:0; cursor:pointer; font:inherit; color:var(--ink-faint); transition:color .15s ease; }
+.range-row button:hover{ color:var(--ink); }
 .range-row button.active{ color:var(--forest); text-decoration:underline; text-underline-offset:4px; }
 html.dark .range-row button.active{ color:var(--brass); }
 .range-row .sep{ color:var(--rule-strong); }
 
 .top-row{ display:flex; flex-wrap:wrap; gap:18px 44px; align-items:center; }
 .range-block{ flex:1 1 240px; }
-.stat-strip{ display:grid; grid-template-columns:1fr 1fr; flex:2 1 420px; }
+.stat-strip{ display:grid; grid-template-columns:1fr 1fr; flex:2 1 460px; gap:0; }
 @media(min-width:700px){ .stat-strip{ grid-template-columns:repeat(4,1fr); } }
 .stat-cell{ padding:2px 16px; border-right:1px solid var(--rule); }
 .stat-cell:first-child{ padding-left:0; }
 .stat-cell:nth-child(2n){ border-right:none; }
 @media(min-width:700px){ .stat-cell:nth-child(2n){ border-right:1px solid var(--rule); } .stat-cell:last-child{ border-right:none; } }
-.stat-figure{ font-family:var(--mono); font-weight:700; font-size:clamp(17px,3.4vw,22px); margin-top:4px; }
+.stat-figure{ font-family:var(--mono); font-weight:700; font-size:clamp(16px,3.2vw,21px); }
+.spark{ width:52px; height:20px; flex-shrink:0; }
+.spark-svg{ width:100%; height:100%; display:block; }
 
 .chart-cols{ display:grid; grid-template-columns:1fr; gap:24px; }
 @media(min-width:900px){ .chart-cols{ grid-template-columns:1.6fr 1fr; } }
-.chart-box{ position:relative; height:210px; margin-top:12px; }
+.chart-box{ position:relative; height:clamp(170px,26vw,220px); margin-top:12px; }
 .empty-note{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--ink-faint); text-align:center; }
 
 .analysis-cols{ display:grid; grid-template-columns:1fr; gap:24px; }
 @media(min-width:900px){ .analysis-cols{ grid-template-columns:1fr 1fr; } }
 .cat-line{ display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--rule); font-size:13px; }
-.cat-line:last-child{ border-bottom:none; }
 .dot{ width:8px; height:8px; border-radius:50%; flex-shrink:0; }
 .cat-line .name{ flex:1; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pct-col{ width:44px; text-align:right; }
 
 .insight-line{ display:flex; gap:12px; padding:8px 0; border-bottom:1px solid var(--rule); font-size:12.5px; line-height:1.45; }
 .insight-line:last-child{ border-bottom:none; }
 .insight-line .idx{ font-family:var(--mono); color:var(--ink-faint); flex-shrink:0; }
+.scroll-panel{ max-height:230px; overflow-y:auto; }
+
+.almanac-dows{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:4px; }
+.almanac-dows span{ font-size:9.5px; font-weight:700; color:var(--ink-faint); text-align:center; }
+.almanac-month{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.almanac-cell{ aspect-ratio:1; border-radius:3px; background:var(--paper-2); position:relative; cursor:default; transition:transform .1s ease, outline-color .1s ease; }
+.almanac-cell:hover{ outline:1.5px solid var(--ink-faint); transform:scale(1.08); z-index:2; }
+.almanac-cell .daynum{ position:absolute; top:2px; left:3px; font-size:8.5px; color:var(--ink-faint); }
+.almanac-year{ display:grid; grid-auto-flow:column; grid-template-rows:repeat(7,11px); gap:3px; overflow-x:auto; padding-bottom:8px; }
+.almanac-year .almanac-cell{ width:11px; height:11px; border-radius:2px; }
+.legend-scale{ display:flex; align-items:center; gap:5px; font-size:11px; color:var(--ink-faint); }
+.legend-swatch{ width:10px; height:10px; border-radius:2px; }
 
 .workspace{ display:grid; grid-template-columns:1fr; gap:24px; }
 @media(min-width:960px){ .workspace{ grid-template-columns:280px 1fr; } }
 
 .form-panel{ border:1px solid var(--rule-strong); padding:18px; align-self:start; }
 .type-toggle{ display:flex; border:1px solid var(--rule-strong); }
-.type-toggle button{ flex:1; border:none; background:transparent; padding:10px; font-weight:700; font-size:13px; color:var(--ink-soft); cursor:pointer; }
+.type-toggle button{ flex:1; border:none; background:transparent; padding:10px; font-weight:700; font-size:13px; color:var(--ink-soft); cursor:pointer; transition:background-color .15s ease, color .15s ease; }
+.type-toggle button:hover:not(.active){ background:var(--paper-2); }
 .type-toggle button + button{ border-left:1px solid var(--rule-strong); }
 .type-toggle button.active{ background:var(--ink); color:var(--paper); }
 
 .ledger-toolbar{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; justify-content:space-between; padding-bottom:12px; border-bottom:1px solid var(--rule-strong); margin-bottom:2px; }
 .ledger-actions{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.search-input{ width:160px; }
 
 .ledger-head{
   display:none;
   padding:8px 0; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint);
   border-bottom:1px solid var(--rule-strong);
-  grid-template-columns:22px 84px 140px 1fr 100px 120px 84px; gap:10px; align-items:center;
+  grid-template-columns:22px 84px 140px 1fr 130px 150px 84px; gap:10px; align-items:center;
 }
 @media(min-width:860px){ .ledger-head{ display:grid; } }
 
@@ -198,7 +270,9 @@ html.dark .range-row button.active{ color:var(--brass); }
   padding:10px 0;
   border-bottom:1px solid var(--rule);
   align-items:center;
+  transition:background-color .12s ease;
 }
+.ledger-row:hover{ background:var(--paper-2); }
 .ledger-row .c-check{ grid-area:check; align-self:start; margin-top:3px; }
 .ledger-row .c-category{ grid-area:category; display:flex; align-items:center; gap:8px; font-weight:600; font-size:13.5px; }
 .ledger-row .c-date{ grid-area:date; font-size:11.5px; color:var(--ink-soft); font-weight:600; }
@@ -210,7 +284,7 @@ html.dark .range-row button.active{ color:var(--brass); }
 
 @media(min-width:860px){
   .ledger-row{
-    grid-template-columns:22px 84px 140px 1fr 100px 120px 84px;
+    grid-template-columns:22px 84px 140px 1fr 130px 150px 84px;
     grid-template-areas:"check date category desc src amount actions";
     padding:9px 0; gap:10px;
   }
@@ -227,7 +301,10 @@ html.dark .range-row button.active{ color:var(--brass); }
   display:none; position:fixed; right:20px; bottom:24px; z-index:70;
   width:52px; height:52px; background:var(--forest); color:#F3F7EF;
   align-items:center; justify-content:center; border:none; cursor:pointer; font-size:26px; font-weight:400; line-height:1;
+  transition:transform .15s ease, opacity .15s ease;
 }
+.fab:hover{ transform:translateY(-2px); }
+.fab:active{ transform:scale(.94); }
 .sheet-scrim{ display:none; position:fixed; inset:0; background:rgba(15,18,12,.45); z-index:59; }
 .sheet-scrim.show{ display:block; }
 
@@ -244,7 +321,8 @@ html.dark .range-row button.active{ color:var(--brass); }
 }
 
 .foot{ text-align:center; padding:28px 0 12px; font-size:12px; color:var(--ink-faint); }
-input[type="checkbox"]{ width:15px; height:15px; accent-color:var(--forest); cursor:pointer; }
+input[type="checkbox"]{ width:15px; height:15px; accent-color:var(--forest); cursor:pointer; transition:outline-color .12s ease; }
+input[type="checkbox"]:hover{ outline:2px solid var(--rule-strong); outline-offset:1px; }
 </style>
 </head>
 <body>
@@ -253,29 +331,29 @@ input[type="checkbox"]{ width:15px; height:15px; accent-color:var(--forest); cur
 
 <div id="vaultModal" class="modal-scrim">
   <div id="unlockState" class="modal-box hidden">
-    <h2 class="serif" style="font-size:22px;margin:0 0 8px;">Ledger is locked</h2>
-    <p class="muted" style="font-size:13px;line-height:1.5;margin:0 0 22px;">Enter your master passcode to decrypt the connection to your cashbook.</p>
-    <input type="password" id="vaultPasscode" class="field" style="margin-bottom:14px;" placeholder="Passcode" onkeydown="if(event.key==='Enter') unlockVault()">
-    <button onclick="unlockVault()" class="btn btn-primary" style="width:100%;">Unlock</button>
-    <button onclick="resetVault()" class="textlink" style="color:var(--rust); margin-top:16px;">Forget saved credentials</button>
+    <h2 class="serif text-2xl mb-2">Ledger is locked</h2>
+    <p class="muted text-base mb-4" style="line-height:1.5;">Enter your master passcode to decrypt the connection to your cashbook.</p>
+    <input type="password" id="vaultPasscode" class="field mb-3" placeholder="Passcode" onkeydown="if(event.key==='Enter') unlockVault()">
+    <button onclick="unlockVault()" class="btn btn-primary w-full">Unlock</button>
+    <button onclick="resetVault()" class="textlink text-danger mt-4">Forget saved credentials</button>
   </div>
   <div id="setupState" class="modal-box hidden">
-    <h2 class="serif" style="font-size:22px;margin:0 0 8px;">Set up your ledger</h2>
-    <p class="muted" style="font-size:12.5px;line-height:1.5;margin:0 0 20px;">Connect your Supabase project. Credentials stay on this device, encrypted with AES-256.</p>
+    <h2 class="serif text-2xl mb-2">Set up your ledger</h2>
+    <p class="muted text-sm mb-4" style="line-height:1.5;">Connect your Supabase project. Credentials stay on this device, encrypted with AES-256.</p>
     <div class="flex-col gap-2">
       <div><label class="field-label">Project URL</label><input type="text" id="setupUrl" class="field" placeholder="https://xyz.supabase.co"></div>
       <div><label class="field-label">Anon key</label><input type="password" id="setupKey" class="field"></div>
       <div><label class="field-label">Master passcode</label><input type="password" id="setupPasscode" class="field"></div>
-      <button onclick="setupVault()" class="btn btn-primary" style="width:100%;margin-top:8px;">Encrypt and connect</button>
+      <button onclick="setupVault()" class="btn btn-primary w-full mt-2">Encrypt and connect</button>
     </div>
   </div>
 </div>
 
 <header>
-  <div class="wrap-page flex items-center justify-between" style="height:54px;">
+  <div class="wrap-page flex items-center justify-between topbar-inner">
     <div class="flex items-center gap-3">
       <span class="brand-word">Ledger</span>
-      <span id="syncBadge" class="muted hidden" style="font-size:12px;font-weight:600;">— <span id="syncBadgeText">not synced</span></span>
+      <span id="syncBadge" class="muted text-sm fw-6 hidden">— <span id="syncBadgeText">not synced</span></span>
     </div>
     <div class="flex items-center gap-3">
       <select id="globalCurrencySelect" onchange="handleGlobalCurrencyChange()" class="hairline-select">
@@ -284,10 +362,10 @@ input[type="checkbox"]{ width:15px; height:15px; accent-color:var(--forest); cur
         <option value="THB">THB</option>
         <option value="CNY">CNY</option>
       </select>
-      <div style="position:relative;">
+      <div class="rel">
         <button id="fxSettingsBtn" onclick="toggleFxSettings()" class="textlink">rates</button>
         <div id="fxSettingsDropdown" class="pop">
-          <p class="small-caps" style="margin:0 0 14px;">Exchange rates, base USD</p>
+          <p class="small-caps mb-3">Exchange rates, base USD</p>
           <div class="flex-col gap-2">
             <div>
               <label class="field-label">1 USD equals (MMK)</label>
@@ -297,11 +375,11 @@ input[type="checkbox"]{ width:15px; height:15px; accent-color:var(--forest); cur
               <label class="field-label">1 THB equals (MMK)</label>
               <input type="number" id="inputCustomTHB_MMK" class="field" placeholder="e.g. 100">
             </div>
-            <p id="derivedRateDisplay" class="muted" style="font-size:12px;margin:6px 0 0;"></p>
+            <p id="derivedRateDisplay" class="muted text-sm mt-1"></p>
           </div>
-          <div class="flex gap-3" style="margin-top:16px;">
+          <div class="flex gap-3 mt-4">
             <button onclick="resetFxRates()" class="textlink">reset</button>
-            <button onclick="applyFxRates()" class="textlink" style="color:var(--forest);">apply</button>
+            <button onclick="applyFxRates()" class="textlink text-accent">apply</button>
           </div>
         </div>
       </div>
@@ -316,7 +394,7 @@ input[type="checkbox"]{ width:15px; height:15px; accent-color:var(--forest); cur
 
     <div class="top-row">
       <div class="flex-col gap-1 range-block">
-        <h2 id="activeRangeDisplayTitle" class="serif" style="font-size:20px; margin:0;">Loading</h2>
+        <h2 id="activeRangeDisplayTitle" class="serif text-2xl m-0">Loading</h2>
         <div class="range-row" id="quickTabs">
           <button data-mode="current-week" onclick="quickSetTimeframe('current-week')">Week</button>
           <span class="sep">/</span>
@@ -326,7 +404,7 @@ input[type="checkbox"]{ width:15px; height:15px; accent-color:var(--forest); cur
           <span class="sep">/</span>
           <button data-mode="all-time" onclick="quickSetTimeframe('all-time')">All time</button>
           <span class="sep">/</span>
-          <select id="primaryTimeframeSelector" onchange="handlePrimaryTimeframeChange()" class="hairline-select" style="font-size:13px;">
+          <select id="primaryTimeframeSelector" onchange="handlePrimaryTimeframeChange()" class="hairline-select">
             <optgroup label="Presets">
               <option value="current-week">Current week</option>
               <option value="current-month" selected>Current month</option>
@@ -342,69 +420,108 @@ input[type="checkbox"]{ width:15px; height:15px; accent-color:var(--forest); cur
           </select>
         </div>
         <div class="flex items-center gap-3 wrap" id="granularTimeInputsWrapper">
-          <input type="week" id="pickerSpecificWeek" onchange="executeDataPipelineFilter()" class="hidden field" style="width:auto;">
-          <input type="month" id="pickerSpecificMonth" onchange="executeDataPipelineFilter()" class="hidden field" style="width:auto;">
-          <select id="pickerSpecificYear" onchange="executeDataPipelineFilter()" class="hidden field" style="width:auto;"></select>
+          <input type="week" id="pickerSpecificWeek" onchange="executeDataPipelineFilter()" class="hidden field field-auto">
+          <input type="month" id="pickerSpecificMonth" onchange="executeDataPipelineFilter()" class="hidden field field-auto">
+          <select id="pickerSpecificYear" onchange="executeDataPipelineFilter()" class="hidden field field-auto"></select>
           <div id="pickerCustomRange" class="hidden flex items-center gap-2">
-            <input type="date" id="customRangeStart" onchange="executeDataPipelineFilter()" class="field" style="width:auto;">
-            <span class="muted" style="font-size:12px;">to</span>
-            <input type="date" id="customRangeEnd" onchange="executeDataPipelineFilter()" class="field" style="width:auto;">
+            <input type="date" id="customRangeStart" onchange="executeDataPipelineFilter()" class="field field-auto">
+            <span class="muted text-sm">to</span>
+            <input type="date" id="customRangeEnd" onchange="executeDataPipelineFilter()" class="field field-auto">
           </div>
         </div>
       </div>
 
       <div class="stat-strip">
         <div class="stat-cell">
-          <p class="small-caps" style="margin:0;">Income</p>
-          <h3 id="statIncome" class="stat-figure credit">0.00</h3>
+          <p class="small-caps m-0">Income</p>
+          <div class="flex items-center justify-between gap-2 mt-1">
+            <h3 id="statIncome" class="stat-figure credit m-0">0.00</h3>
+            <span id="sparkIncome" class="spark"></span>
+          </div>
         </div>
         <div class="stat-cell">
-          <p class="small-caps" style="margin:0;">Expenses</p>
-          <h3 id="statExpense" class="stat-figure debit">0.00</h3>
+          <p class="small-caps m-0">Expenses</p>
+          <div class="flex items-center justify-between gap-2 mt-1">
+            <h3 id="statExpense" class="stat-figure debit m-0">0.00</h3>
+            <span id="sparkExpense" class="spark"></span>
+          </div>
         </div>
         <div class="stat-cell">
-          <p class="small-caps" style="margin:0;">Net flow</p>
-          <h3 id="statNetFlow" class="stat-figure">0.00</h3>
+          <p class="small-caps m-0">Net flow</p>
+          <div class="flex items-center justify-between gap-2 mt-1">
+            <h3 id="statNetFlow" class="stat-figure m-0">0.00</h3>
+            <span id="sparkNet" class="spark"></span>
+          </div>
         </div>
         <div class="stat-cell">
-          <p class="small-caps" style="margin:0;">Projected</p>
-          <h3 id="statForecast" class="stat-figure muted">0.00</h3>
+          <p class="small-caps m-0">Projected</p>
+          <div class="flex items-center justify-between gap-2 mt-1">
+            <h3 id="statForecast" class="stat-figure muted m-0">0.00</h3>
+            <span id="sparkForecast" class="spark"></span>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="section chart-cols">
-      <div>
-        <div class="flex items-baseline justify-between">
-          <h4 class="section-title">Cashflow timeline</h4>
-          <span id="chartSecondaryUnitLabel" class="mono muted" style="font-size:12px;">USD</span>
+    <div class="section">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="section-heading">Charts &amp; trends</h3>
+        <button class="collapse-btn" onclick="toggleSection(this,'chartsSectorBody')" aria-expanded="true"><span class="chevron">&#9662;</span></button>
+      </div>
+      <div id="chartsSectorBody" class="collapsible-body">
+        <div class="chart-cols">
+          <div>
+            <div class="flex items-baseline justify-between">
+              <h4 class="section-title">Cashflow timeline</h4>
+              <span id="chartSecondaryUnitLabel" class="mono muted text-sm">USD</span>
+            </div>
+            <div id="lineChartContainer" class="chart-box"><canvas id="lineChart"></canvas></div>
+          </div>
+          <div>
+            <h4 class="section-title">Spending split</h4>
+            <div id="pieChartContainer" class="chart-box"><canvas id="pieChart"></canvas></div>
+          </div>
         </div>
-        <div id="lineChartContainer" class="chart-box"><canvas id="lineChart"></canvas></div>
-      </div>
-      <div>
-        <h4 class="section-title">Spending split</h4>
-        <div id="pieChartContainer" class="chart-box"><canvas id="pieChart"></canvas></div>
-      </div>
 
-      <div class="subsection" style="grid-column:1/-1; margin-top:0;">
-        <div class="analysis-cols">
+        <div class="chart-cols mt-6">
           <div>
-            <h4 class="section-title" style="margin-bottom:10px;">Category breakdown</h4>
-            <div id="categoryDistributionWidget" style="max-height:230px; overflow-y:auto;"></div>
+            <h4 class="section-title">Income vs. expense</h4>
+            <div id="comparisonChartContainer" class="chart-box"><canvas id="comparisonChart"></canvas></div>
           </div>
           <div>
-            <h4 class="section-title" style="margin-bottom:10px;">Notes on this period</h4>
-            <div id="insightsPanel" style="max-height:230px; overflow-y:auto;"></div>
+            <div class="flex items-center justify-between">
+              <h4 class="section-title">The almanac grid</h4>
+              <span id="almanacRangeLabel" class="muted text-xs"></span>
+            </div>
+            <div id="heatmapGrid" class="mt-3"></div>
+            <div id="heatmapLegend" class="legend-scale mt-2"></div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="section-heading">Category breakdown &amp; notes</h3>
+        <button class="collapse-btn" onclick="toggleSection(this,'analysisSectorBody')" aria-expanded="true"><span class="chevron">&#9662;</span></button>
+      </div>
+      <div id="analysisSectorBody" class="collapsible-body analysis-cols">
+        <div>
+          <h4 class="section-title mb-2">Category breakdown</h4>
+          <div id="categoryDistributionWidget" class="scroll-panel"></div>
+        </div>
+        <div>
+          <h4 class="section-title mb-2">Notes on this period</h4>
+          <div id="insightsPanel" class="scroll-panel"></div>
         </div>
       </div>
     </div>
 
     <div class="section workspace">
       <div id="formContainer" class="form-panel">
-        <div class="flex items-center justify-between" style="margin-bottom:18px;">
+        <div class="flex items-center justify-between mb-4">
           <h4 id="formTitle" class="section-title">Add transaction</h4>
-          <button onclick="closeFormSheet()" class="textlink" style="display:none;" id="sheetCloseBtn">close</button>
+          <button onclick="closeFormSheet()" class="textlink hidden" id="sheetCloseBtn">close</button>
         </div>
         <form id="expenseForm" onsubmit="handleFormSubmit(event)" class="flex-col gap-3">
           <input type="hidden" id="editId">
@@ -416,8 +533,8 @@ input[type="checkbox"]{ width:15px; height:15px; accent-color:var(--forest); cur
           <div>
             <label class="field-label">Amount</label>
             <div class="flex gap-2">
-              <input type="number" step="0.01" id="expAmount" required class="field mono" style="font-size:16px;font-weight:700;" placeholder="0.00">
-              <select id="expCurrency" required class="field" style="width:92px;flex-shrink:0;font-weight:700;">
+              <input type="number" step="0.01" id="expAmount" required class="field mono field-amount" placeholder="0.00">
+              <select id="expCurrency" required class="field field-currency">
                 <option value="USD">USD</option>
                 <option value="MMK">MMK</option>
                 <option value="THB">THB</option>
@@ -426,9 +543,9 @@ input[type="checkbox"]{ width:15px; height:15px; accent-color:var(--forest); cur
             </div>
           </div>
           <div>
-            <div class="flex items-center justify-between" style="margin-bottom:6px;">
-              <label class="field-label" style="margin:0;">Category</label>
-              <button type="button" onclick="manageCategories()" class="textlink" style="font-size:11px;">edit list</button>
+            <div class="flex items-center justify-between mb-2">
+              <label class="field-label m-0">Category</label>
+              <button type="button" onclick="manageCategories()" class="textlink text-xs">edit list</button>
             </div>
             <select id="expCategory" required class="field"></select>
           </div>
@@ -440,46 +557,51 @@ input[type="checkbox"]{ width:15px; height:15px; accent-color:var(--forest); cur
             <label class="field-label">Description</label>
             <input type="text" id="expDesc" class="field" placeholder="What was this for">
           </div>
-          <div class="flex gap-3" style="padding-top:4px;">
-            <button type="button" id="cancelEditBtn" onclick="resetForm()" class="btn btn-outline hidden" style="flex:0 0 33%;">Cancel</button>
-            <button type="submit" id="submitFormBtn" class="btn btn-primary" style="flex:1;">Save</button>
+          <div class="flex gap-3 mt-1">
+            <button type="button" id="cancelEditBtn" onclick="resetForm()" class="btn btn-outline hidden flex-cancel">Cancel</button>
+            <button type="submit" id="submitFormBtn" class="btn btn-primary flex-1">Save</button>
           </div>
         </form>
       </div>
 
       <div>
-        <div class="ledger-toolbar">
-          <div class="flex items-center gap-3">
-            <h4 class="section-title">Ledger</h4>
-            <button id="bulkDeleteBtn" onclick="handleBulkDelete()" class="textlink hidden" style="color:var(--rust);">delete selected (<span id="bulkSelectCount">0</span>)</button>
-          </div>
-          <div class="ledger-actions">
-            <input type="text" id="searchInput" onkeyup="filterLedger(this.value)" placeholder="Search" class="field" style="width:160px;">
-            <button onclick="exportData('json')" class="textlink">export json</button>
-            <button onclick="exportData('csv')" class="textlink">export csv</button>
-            <label class="textlink" style="cursor:pointer;">import
-              <input type="file" id="importFile" accept=".json,.csv" onchange="importData(event)" class="hidden">
-            </label>
-          </div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="section-heading">Ledger</h3>
+          <button class="collapse-btn" onclick="toggleSection(this,'ledgerSectorBody')" aria-expanded="true"><span class="chevron">&#9662;</span></button>
         </div>
+        <div id="ledgerSectorBody" class="collapsible-body">
+          <div class="ledger-toolbar">
+            <div class="flex items-center gap-3">
+              <button id="bulkDeleteBtn" onclick="handleBulkDelete()" class="textlink text-danger hidden">delete selected (<span id="bulkSelectCount">0</span>)</button>
+            </div>
+            <div class="ledger-actions">
+              <input type="text" id="searchInput" onkeyup="filterLedger(this.value)" placeholder="Search" class="field search-input">
+              <button onclick="exportData('json')" class="textlink">export json</button>
+              <button onclick="exportData('csv')" class="textlink">export csv</button>
+              <label class="textlink" style="cursor:pointer;">import
+                <input type="file" id="importFile" accept=".json,.csv" onchange="importData(event)" class="hidden">
+              </label>
+            </div>
+          </div>
 
-        <div class="ledger-head">
-          <span><input type="checkbox" id="masterCheckbox" onclick="toggleSelectAllRows(this)"></span>
-          <span>Date</span>
-          <span>Category</span>
-          <span>Description</span>
-          <span style="text-align:right;">Source</span>
-          <span style="text-align:right;" id="thGlobalAmountLabel">Converted</span>
-          <span style="text-align:center;" class="admin-element">Actions</span>
-        </div>
+          <div class="ledger-head">
+            <span><input type="checkbox" id="masterCheckbox" onclick="toggleSelectAllRows(this)"></span>
+            <span>Date</span>
+            <span>Category</span>
+            <span>Description</span>
+            <span style="text-align:right;">Source</span>
+            <span style="text-align:right;" id="thGlobalAmountLabel">Converted</span>
+            <span style="text-align:center;" class="admin-element">Actions</span>
+          </div>
 
-        <div class="ledger-body" id="ledgerBody"></div>
+          <div class="ledger-body" id="ledgerBody"></div>
 
-        <div class="pager">
-          <span id="paginationInfo" class="small-caps">0 entries</span>
-          <div class="flex gap-3">
-            <button onclick="changePage(-1)" id="btnPrevPage" class="textlink">previous</button>
-            <button onclick="changePage(1)" id="btnNextPage" class="textlink">next</button>
+          <div class="pager">
+            <span id="paginationInfo" class="small-caps">0 entries</span>
+            <div class="flex gap-3">
+              <button onclick="changePage(-1)" id="btnPrevPage" class="textlink">previous</button>
+              <button onclick="changePage(1)" id="btnNextPage" class="textlink">next</button>
+            </div>
           </div>
         </div>
       </div>
@@ -502,14 +624,18 @@ let _isAdminMode = true;
 let _masterPasscode = '';
 let lineChartInstance = null;
 let pieChartInstance = null;
+let comparisonChartInstance = null;
 let _currentPage = 1;
-const _pageSize = 10;
+let _pageSize = 10;
+let _resizeTimer = null;
 
 const _defaultFxRates = { USD: 1, MMK: 3500, THB: 35, CNY: 7.2 };
 let _fxRates = { ..._defaultFxRates };
 let _globalDisplayCurrency = 'USD';
 
 const PALETTE = ['#1F5C3C','#8A6A22','#A63A25','#4F7A8C','#7A5C99','#C97A3D','#5B7A3F','#2E5266'];
+const HEAT_SHADES = ['var(--heat-1)','var(--heat-2)','var(--heat-3)','var(--heat-4)','var(--heat-5)'];
+const COLLAPSIBLE_IDS = ['chartsSectorBody','analysisSectorBody','ledgerSectorBody'];
 
 document.getElementById('expDate').valueAsDate = new Date();
 
@@ -518,6 +644,8 @@ window.addEventListener('DOMContentLoaded', () => {
   loadCategories();
   loadFxRates();
   populateSpecificYearDropdownOptions();
+  restoreCollapsedSections();
+  computeAdaptivePageSize();
   if (localStorage.getItem('lc_vault')) {
     document.getElementById('unlockState').classList.remove('hidden');
   } else {
@@ -526,6 +654,46 @@ window.addEventListener('DOMContentLoaded', () => {
   populateCategories();
   initializeDefaultPickerValues();
 });
+
+window.addEventListener('resize', () => {
+  clearTimeout(_resizeTimer);
+  _resizeTimer = setTimeout(() => {
+    computeAdaptivePageSize();
+    _currentPage = 1;
+    renderLedgerTable(_filteredData);
+  }, 250);
+});
+
+function computeAdaptivePageSize() {
+  const mobile = window.innerWidth < 860;
+  const rowH = mobile ? 92 : 42;
+  const chromeReserved = mobile ? 640 : 560;
+  const available = window.innerHeight - chromeReserved;
+  const rows = Math.floor(available / rowH);
+  _pageSize = Math.max(mobile ? 4 : 6, Math.min(25, rows || (mobile ? 4 : 6)));
+}
+
+function toggleSection(btn, id) {
+  const el = document.getElementById(id);
+  const collapsed = el.classList.toggle('collapsed');
+  btn.setAttribute('aria-expanded', String(!collapsed));
+  localStorage.setItem('lc_collapsed_' + id, collapsed ? '1' : '0');
+  if (!collapsed) {
+    if (id === 'chartsSectorBody') renderCharts();
+    if (id === 'ledgerSectorBody') renderLedgerTable(_filteredData);
+  }
+}
+
+function restoreCollapsedSections() {
+  COLLAPSIBLE_IDS.forEach(id => {
+    if (localStorage.getItem('lc_collapsed_' + id) === '1') {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('collapsed');
+      const btn = document.querySelector(`[onclick*="'${id}'"]`);
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+  });
+}
 
 function showToast(msg, duration = 3000) {
   const t = document.getElementById('toast');
@@ -574,7 +742,7 @@ function applyFxRates() {
   _fxRates.THB = usdMmk / thbMmk;
   localStorage.setItem('lc_fxRates', JSON.stringify({ MMK: _fxRates.MMK, THB: _fxRates.THB }));
   toggleFxSettings();
-  updateMetrics(); renderCharts(); renderLedgerTable(_filteredData);
+  refreshAllViews();
   showToast(`Applied: 1 USD = ${usdMmk} MMK, 1 THB = ${thbMmk} MMK`);
 }
 
@@ -583,7 +751,7 @@ function resetFxRates() {
   _fxRates.THB = _defaultFxRates.THB;
   loadFxRates();
   localStorage.removeItem('lc_fxRates');
-  updateMetrics(); renderCharts(); renderLedgerTable(_filteredData);
+  refreshAllViews();
   showToast('Rates reset to defaults');
 }
 
@@ -598,15 +766,19 @@ function convertCurrency(amt, fromCurrency, toCurrency) {
 function formatCurrencyDisplay(amt, currencyCode) {
   const symbols = { USD: '$', MMK: 'Ks ', THB: '฿', CNY: '¥' };
   const symbol = symbols[currencyCode] || '$';
-  if (currencyCode === 'MMK' && Math.abs(amt) >= 100000) return `${symbol}${(amt / 1000000).toFixed(2)}M`;
-  return `${symbol}${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amt)}`;
+  const decimals = currencyCode === 'MMK' ? 0 : 2;
+  return `${symbol}${new Intl.NumberFormat('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(amt)}`;
 }
 
 function handleGlobalCurrencyChange() {
   _globalDisplayCurrency = document.getElementById('globalCurrencySelect').value;
   document.getElementById('thGlobalAmountLabel').innerText = `Converted (${_globalDisplayCurrency})`;
   document.getElementById('chartSecondaryUnitLabel').innerText = _globalDisplayCurrency;
-  updateMetrics(); renderCharts(); renderLedgerTable(_filteredData);
+  refreshAllViews();
+}
+
+function refreshAllViews() {
+  updateMetrics(); renderCharts(); renderHeatmap(); renderLedgerTable(_filteredData);
 }
 
 function initializeDefaultPickerValues() {
@@ -699,7 +871,7 @@ function executeDataPipelineFilter() {
   _activeWorkspaceData = filteredSet;
   _filteredData = [..._activeWorkspaceData];
   _currentPage = 1;
-  updateMetrics(); renderCharts(); renderLedgerTable(_filteredData);
+  updateMetrics(); renderCharts(); renderHeatmap(); renderLedgerTable(_filteredData);
 }
 
 function saveCategories() { localStorage.setItem('lc_categories', JSON.stringify(_categories)); }
@@ -726,6 +898,7 @@ function toggleTheme() {
   const isDark = document.documentElement.classList.contains('dark');
   document.getElementById('themeToggleBtn').textContent = isDark ? 'day' : 'night';
   if (lineChartInstance) renderCharts();
+  renderHeatmap();
 }
 
 function deriveCryptoKey(passcode, saltHex) {
@@ -804,7 +977,7 @@ function evalAdminInterfaceElements() {
 function openFormSheet() {
   document.getElementById('formContainer').classList.add('open');
   document.getElementById('sheetScrim').classList.add('show');
-  document.getElementById('sheetCloseBtn').style.display = 'inline-flex';
+  document.getElementById('sheetCloseBtn').classList.remove('hidden');
 }
 function closeFormSheet() {
   document.getElementById('formContainer').classList.remove('open');
@@ -823,6 +996,51 @@ async function syncRead() {
   badge.classList.remove('hidden');
 }
 
+function buildDailySeries(dataset) {
+  const dayIncome = {}, dayExpense = {};
+  dataset.forEach(e => {
+    const amt = convertCurrency(parseFloat(e.amount), e.currency || 'USD', _globalDisplayCurrency);
+    if ((e.type || 'expense') === 'income') dayIncome[e.date] = (dayIncome[e.date] || 0) + amt;
+    else dayExpense[e.date] = (dayExpense[e.date] || 0) + amt;
+  });
+  const dates = [...new Set(dataset.map(e => e.date))].sort((a,b) => new Date(a) - new Date(b));
+  return {
+    dates,
+    income: dates.map(d => dayIncome[d] || 0),
+    expense: dates.map(d => dayExpense[d] || 0),
+    dayIncome, dayExpense
+  };
+}
+
+function sparklinePath(values) {
+  const w = 52, h = 20;
+  if (!values.length) return '';
+  if (values.length === 1) return `M0,${h/2} L${w},${h/2}`;
+  const min = Math.min(...values), max = Math.max(...values);
+  const range = (max - min) || 1;
+  const step = w / (values.length - 1);
+  return values.map((v,i) => `${i === 0 ? 'M' : 'L'}${(i*step).toFixed(1)},${(h - ((v - min)/range)*h).toFixed(1)}`).join(' ');
+}
+
+function renderSparkline(elId, values, color) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (!values.length || values.every(v => v === 0)) { el.innerHTML = ''; return; }
+  const d = sparklinePath(values);
+  el.innerHTML = `<svg viewBox="0 0 52 20" preserveAspectRatio="none" class="spark-svg"><path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+function renderSparklines(series) {
+  renderSparkline('sparkIncome', series.income, 'var(--forest)');
+  renderSparkline('sparkExpense', series.expense, 'var(--rust)');
+  const net = series.dates.map((d,i) => series.income[i] - series.expense[i]);
+  const netSum = net.reduce((a,b) => a+b, 0);
+  renderSparkline('sparkNet', net, netSum >= 0 ? 'var(--forest)' : 'var(--rust)');
+  let running = 0;
+  const cumExpense = series.expense.map(v => running += v);
+  renderSparkline('sparkForecast', cumExpense, 'var(--brass)');
+}
+
 function updateMetrics() {
   let inc = 0, exp = 0;
   _activeWorkspaceData.forEach(e => {
@@ -834,8 +1052,9 @@ function updateMetrics() {
   document.getElementById('statExpense').innerText = formatCurrencyDisplay(exp, _globalDisplayCurrency);
   const netEl = document.getElementById('statNetFlow');
   netEl.innerText = formatCurrencyDisplay(net, _globalDisplayCurrency);
-  netEl.className = `stat-figure ${net >= 0 ? 'credit' : 'debit'}`;
+  netEl.className = `stat-figure m-0 ${net >= 0 ? 'credit' : 'debit'}`;
   document.getElementById('statForecast').innerText = formatCurrencyDisplay(calculateContextualWindowForecast(exp), _globalDisplayCurrency);
+  renderSparklines(buildDailySeries(_activeWorkspaceData));
 }
 
 function calculateContextualWindowForecast(currentSpend) {
@@ -854,6 +1073,7 @@ function calculateContextualWindowForecast(currentSpend) {
 }
 
 function renderCharts() {
+  if (document.getElementById('chartsSectorBody').classList.contains('collapsed')) return;
   const isDark = document.documentElement.classList.contains('dark');
   const textColor = isDark ? '#A2AA95' : '#5B6459';
   const gridColor = isDark ? '#333A26' : '#C7D1BE';
@@ -865,18 +1085,18 @@ function renderCharts() {
   if (_activeWorkspaceData.length === 0) {
     if (lineChartInstance) lineChartInstance.destroy();
     if (pieChartInstance) pieChartInstance.destroy();
+    if (comparisonChartInstance) comparisonChartInstance.destroy();
     lc.insertAdjacentHTML('beforeend', '<div class="empty-note">No transactions in this range yet.</div>');
     pc.insertAdjacentHTML('beforeend', '<div class="empty-note">No expenses recorded in this range.</div>');
+    document.getElementById('comparisonChartContainer').insertAdjacentHTML('beforeend', '<div class="empty-note">No transactions in this range yet.</div>');
+    renderCategoryBreakdown({});
+    detectSpendingSpikes([]);
     return;
   }
 
-  const timelineMap = {};
-  _activeWorkspaceData.forEach(e => {
-    const amt = convertCurrency(parseFloat(e.amount), e.currency || 'USD', _globalDisplayCurrency);
-    const delta = (e.type || 'expense') === 'income' ? amt : -amt;
-    timelineMap[e.date] = (timelineMap[e.date] || 0) + delta;
-  });
-  const sortedDates = Object.keys(timelineMap).sort((a,b) => new Date(a)-new Date(b));
+  const series = buildDailySeries(_activeWorkspaceData);
+  const sortedDates = series.dates;
+  const netByDate = sortedDates.map((d,i) => series.income[i] - series.expense[i]);
 
   if (lineChartInstance) lineChartInstance.destroy();
   lineChartInstance = new Chart(document.getElementById('lineChart').getContext('2d'), {
@@ -884,7 +1104,7 @@ function renderCharts() {
     data: {
       labels: sortedDates,
       datasets: [{
-        data: sortedDates.map(d => timelineMap[d]),
+        data: netByDate,
         borderColor: '#1F5C3C',
         backgroundColor: 'transparent',
         borderWidth: 2, pointRadius: 3, pointHoverRadius: 5, pointBackgroundColor: '#1F5C3C',
@@ -940,6 +1160,35 @@ function renderCharts() {
     });
   }
 
+  if (comparisonChartInstance) comparisonChartInstance.destroy();
+  comparisonChartInstance = new Chart(document.getElementById('comparisonChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: sortedDates,
+      datasets: [
+        { label: 'Income', data: series.income, backgroundColor: '#1F5C3C', borderRadius: 2, maxBarThickness: 18 },
+        { label: 'Expense', data: series.expense, backgroundColor: '#A63A25', borderRadius: 2, maxBarThickness: 18 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: textColor, boxWidth: 8, padding: 14, usePointStyle: true, font: { family: 'Inter', size: 11 } } },
+        tooltip: {
+          backgroundColor: isDark ? '#191D13' : '#F6F8F3',
+          titleColor: isDark ? '#E9ECE3' : '#1B211C',
+          bodyColor: isDark ? '#A2AA95' : '#5B6459',
+          borderColor: gridColor, borderWidth: 1, padding: 10,
+          callbacks: { label: ctx => `${ctx.dataset.label}: ${formatCurrencyDisplay(ctx.raw, _globalDisplayCurrency)}` }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: textColor, maxTicksLimit: 6, font: { family: 'Inter', size: 10 } }, border: { color: gridColor } },
+        y: { grid: { color: gridColor, borderDash: [3,3] }, ticks: { color: textColor, font: { family: 'IBM Plex Mono', size: 10 }, callback: v => formatCurrencyDisplay(v, _globalDisplayCurrency) }, border: { display: false } }
+      }
+    }
+  });
+
   renderCategoryBreakdown(catMap);
   detectSpendingSpikes(_activeWorkspaceData);
 }
@@ -947,14 +1196,14 @@ function renderCharts() {
 function renderCategoryBreakdown(catMap) {
   const container = document.getElementById('categoryDistributionWidget');
   const total = Object.values(catMap).reduce((a,b) => a+b, 0);
-  if (total === 0) { container.innerHTML = `<p class="muted" style="font-size:13px;font-style:italic;">No expenses to break down yet.</p>`; return; }
+  if (total === 0) { container.innerHTML = `<p class="muted text-base" style="font-style:italic;">No expenses to break down yet.</p>`; return; }
   const items = Object.entries(catMap).map(([cat, amt]) => ({ cat, amt, pct: ((amt/total)*100).toFixed(1) })).sort((a,b) => b.amt - a.amt);
   container.innerHTML = items.map((item, i) => `
     <div class="cat-line">
       <span class="dot" style="background:${PALETTE[i % PALETTE.length]}"></span>
       <span class="name">${item.cat}</span>
-      <span class="mono" style="font-weight:600;">${formatCurrencyDisplay(item.amt, _globalDisplayCurrency)}</span>
-      <span class="muted" style="width:44px;text-align:right;">${item.pct}%</span>
+      <span class="mono fw-6">${formatCurrencyDisplay(item.amt, _globalDisplayCurrency)}</span>
+      <span class="muted pct-col">${item.pct}%</span>
     </div>
   `).join('');
 }
@@ -963,7 +1212,7 @@ function detectSpendingSpikes(dataset) {
   const container = document.getElementById('insightsPanel');
   if (!container) return;
   const expOnly = dataset.filter(e => (e.type || 'expense') === 'expense');
-  if (!expOnly.length) { container.innerHTML = `<p class="muted" style="font-size:13px;font-style:italic;">Gathering data for this period.</p>`; return; }
+  if (!expOnly.length) { container.innerHTML = `<p class="muted text-base" style="font-style:italic;">Gathering data for this period.</p>`; return; }
 
   let totalConv = 0;
   const convItems = expOnly.map(e => { const a = convertCurrency(parseFloat(e.amount), e.currency || 'USD', _globalDisplayCurrency); totalConv += a; return { ...e, ca: a }; });
@@ -991,6 +1240,100 @@ function detectSpendingSpikes(dataset) {
   container.innerHTML = lines.map((l,i) => `<div class="insight-line"><span class="idx">${String(i+1).padStart(2,'0')}</span><span>${l}</span></div>`).join('');
 }
 
+function getPrimaryMode() { return document.getElementById('primaryTimeframeSelector').value; }
+function isYearMode() { return ['current-year','specific-year','all-time'].includes(getPrimaryMode()); }
+
+function getMonthReference() {
+  const mode = getPrimaryMode();
+  const now = new Date();
+  if (mode === 'specific-month') { const v = document.getElementById('pickerSpecificMonth').value; if (v) return new Date(v + '-01'); }
+  if (mode === 'specific-week') {
+    const v = document.getElementById('pickerSpecificWeek').value;
+    if (v) { const [y,w] = v.split('-W').map(Number); return new Date(Date.UTC(y,0,1+(w-1)*7)); }
+  }
+  return now;
+}
+
+function getYearReference() {
+  const mode = getPrimaryMode();
+  if (mode === 'specific-year') { const v = document.getElementById('pickerSpecificYear').value; if (v) return parseInt(v); }
+  return new Date().getFullYear();
+}
+
+function heatColor(amt, max) {
+  if (!amt || max <= 0) return HEAT_SHADES[0].startsWith('var') ? 'var(--paper-2)' : HEAT_SHADES[0];
+  const ratio = amt / max;
+  const idx = Math.min(HEAT_SHADES.length - 1, Math.floor(ratio * HEAT_SHADES.length));
+  return HEAT_SHADES[idx];
+}
+
+function renderHeatmap() {
+  const container = document.getElementById('heatmapGrid');
+  const legend = document.getElementById('heatmapLegend');
+  const label = document.getElementById('almanacRangeLabel');
+  if (!container) return;
+
+  const dayTotals = {};
+  _data.forEach(e => {
+    if ((e.type || 'expense') !== 'expense') return;
+    const amt = convertCurrency(parseFloat(e.amount), e.currency || 'USD', _globalDisplayCurrency);
+    dayTotals[e.date] = (dayTotals[e.date] || 0) + amt;
+  });
+
+  if (isYearMode()) {
+    const year = getYearReference();
+    label.innerText = `Year ${year}`;
+    const jan1 = new Date(year, 0, 1);
+    const dec31 = new Date(year, 11, 31);
+    const gridStart = new Date(jan1); gridStart.setDate(jan1.getDate() - jan1.getDay());
+    const cells = [];
+    let cursor = new Date(gridStart);
+    let max = 0;
+    while (cursor <= dec31 || cursor.getDay() !== 0) {
+      const inYear = cursor.getFullYear() === year;
+      const dateStr = cursor.toISOString().slice(0,10);
+      const amt = inYear ? (dayTotals[dateStr] || 0) : 0;
+      if (inYear && amt > max) max = amt;
+      cells.push({ date: dateStr, amt, inYear });
+      cursor.setDate(cursor.getDate() + 1);
+      if (cursor > dec31 && cursor.getDay() === 0) break;
+    }
+    container.innerHTML = `<div class="almanac-year">${cells.map(c => {
+      if (!c.inYear) return `<div class="almanac-cell" style="background:transparent;"></div>`;
+      const color = heatColor(c.amt, max);
+      const title = `${c.date}: ${formatCurrencyDisplay(c.amt, _globalDisplayCurrency)}`;
+      return `<div class="almanac-cell" style="background:${color};" title="${title}"></div>`;
+    }).join('')}</div>`;
+  } else {
+    const ref = getMonthReference();
+    const y = ref.getFullYear(), m = ref.getMonth();
+    label.innerText = ref.toLocaleString('default', { month: 'long', year: 'numeric' });
+    const daysInMonth = new Date(y, m+1, 0).getDate();
+    const firstDow = new Date(y, m, 1).getDay();
+    const dayAmts = [];
+    let max = 0;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const amt = dayTotals[dateStr] || 0;
+      if (amt > max) max = amt;
+      dayAmts.push({ day: d, date: dateStr, amt });
+    }
+    const dows = ['S','M','T','W','T','F','S'];
+    let html = `<div class="almanac-dows">${dows.map(d => `<span>${d}</span>`).join('')}</div>`;
+    html += `<div class="almanac-month">`;
+    for (let i = 0; i < firstDow; i++) html += `<div class="almanac-cell" style="background:transparent;"></div>`;
+    dayAmts.forEach(item => {
+      const color = heatColor(item.amt, max);
+      const title = `${item.date}: ${formatCurrencyDisplay(item.amt, _globalDisplayCurrency)}`;
+      html += `<div class="almanac-cell" style="background:${color};" title="${title}"><span class="daynum">${item.day}</span></div>`;
+    });
+    html += `</div>`;
+    container.innerHTML = html;
+  }
+
+  legend.innerHTML = `<span>Less</span>${HEAT_SHADES.map(c => `<span class="legend-swatch" style="background:${c};"></span>`).join('')}<span>More</span>`;
+}
+
 function filterLedger(term) {
   const t = term.toLowerCase().trim();
   _filteredData = t ? _activeWorkspaceData.filter(e =>
@@ -1010,6 +1353,7 @@ function categoryColor(cat) {
 }
 
 function renderLedgerTable(dataArray = _filteredData) {
+  if (document.getElementById('ledgerSectorBody').classList.contains('collapsed')) return;
   const body = document.getElementById('ledgerBody');
   document.getElementById('masterCheckbox').checked = false;
 
@@ -1039,8 +1383,8 @@ function renderLedgerTable(dataArray = _filteredData) {
         <div class="c-src">${formatCurrencyDisplay(raw, srcCurr)}</div>
         <div class="c-amount ${isIncome ? 'credit' : ''}">${isIncome ? '+' : '-'} ${formatCurrencyDisplay(converted, _globalDisplayCurrency)}</div>
         <div class="c-actions admin-element ${_isAdminMode ? '' : 'hidden'}">
-          <button onclick="prepEdit('${e.id}')" class="textlink" style="color:var(--forest);">edit</button>
-          <button onclick="deleteItem('${e.id}')" class="textlink" style="color:var(--rust);">delete</button>
+          <button onclick="prepEdit('${e.id}')" class="textlink text-accent">edit</button>
+          <button onclick="deleteItem('${e.id}')" class="textlink text-danger">delete</button>
         </div>
       </div>
     `;
