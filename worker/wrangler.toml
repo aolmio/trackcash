@@ -1,0 +1,20 @@
+name = "ledger-auth"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+# Create with:  npx wrangler kv namespace create SESSIONS
+# then paste the printed id below.
+[[kv_namespaces]]
+binding = "SESSIONS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+# Comma-separated list of exact origins allowed to use this Worker
+# (where index.html is hosted). No trailing slashes.
+ALLOWED_ORIGINS = "http://localhost:8080,https://your-ledger.pages.dev"
+
+# Secrets (set with `npx wrangler secret put NAME`):
+#   GOOGLE_CLIENT_ID
+#   GOOGLE_CLIENT_SECRET
+#   ENCRYPTION_KEY     -> 32 random bytes, base64 (openssl rand -base64 32)
+#   STATE_SECRET       -> any long random string (openssl rand -base64 32)
