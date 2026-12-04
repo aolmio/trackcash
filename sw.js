@@ -1,4 +1,4 @@
-const VERSION = "ledger-v2";
+const VERSION = "ledger-v3";
 const SHELL = ["./", "index.html", "config.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 const CDN_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com", "cdn.jsdelivr.net", "cdnjs.cloudflare.com"];
 self.addEventListener("install", (e) => {
