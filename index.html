@@ -1316,6 +1316,91 @@ input[type=checkbox] {
 .pill-btn:active {
   transform: scale(.96);
 }
+.cat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 176px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--rule);
+  background: var(--paper-solid);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .15s ease;
+}
+.cat-pill span {
+  font-size: 16px;
+  line-height: 1;
+}
+.cat-pill.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.cat-pill.add {
+  border-style: dashed;
+  color: var(--ink-soft);
+}
+.cat-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+.cat-item + .cat-item {
+  border-top: 1px solid var(--rule);
+}
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.emoji-btn {
+  aspect-ratio: 1;
+  border: 1.5px solid transparent;
+  background: var(--paper-2);
+  border-radius: 12px;
+  font-size: 20px;
+  cursor: pointer;
+}
+.emoji-btn.on {
+  border-color: var(--ink);
+  background: var(--paper-solid);
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 2px;
+}
+.swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid var(--paper-solid);
+  box-shadow: 0 0 0 1.5px var(--rule-strong);
+  cursor: pointer;
+}
+.swatch.on {
+  box-shadow: 0 0 0 2.5px var(--ink);
+}
+#catScrim {
+  z-index: 110;
+}
+#catSheet {
+  z-index: 120;
+}
 
 </style>
 </head>
@@ -1539,8 +1624,9 @@ input[type=checkbox] {
       </div>
     </div>
     <div>
-      <div class="flex items-center justify-between mb-2"><label class="field-label" style="margin:0;">Category</label><button type="button" class="link" onclick="manageCategories()">Manage</button></div>
-      <select id="expCategory" required class="field"></select>
+      <div class="flex items-center justify-between mb-2"><label class="field-label" style="margin:0;">Category</label><button type="button" class="link" onclick="openCats()">Manage</button></div>
+      <div id="catPicker" class="cat-grid"></div>
+      <select id="expCategory" class="field hidden"></select>
     </div>
     <div><label class="field-label">Date</label><input type="date" id="expDate" required class="field"></div>
     <div><label class="field-label">Note</label><input type="text" id="expDesc" class="field" placeholder="What was this for"></div>
@@ -1550,6 +1636,27 @@ input[type=checkbox] {
       <button type="submit" id="submitFormBtn" class="btn btn-primary flex-1">Save</button>
     </div>
   </form>
+</div>
+
+<div id="catScrim" class="sheet-scrim" onclick="closeCats()"></div>
+<div id="catSheet" class="sheet">
+  <div class="sheet-h"><h4>Categories</h4><button class="x-btn" onclick="closeCats()" aria-label="Close">&times;</button></div>
+  <div class="flex items-center gap-3">
+    <span id="catPreview"></span>
+    <input id="catName" class="field" placeholder="New category name" maxlength="40" oninput="renderCatPreview()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveCat();}">
+  </div>
+  <p class="field-label mt-4">Icon</p>
+  <div id="catIcons" class="emoji-grid"></div>
+  <p class="field-label mt-4">Colour</p>
+  <div id="catColors" class="swatches"></div>
+  <div class="flex gap-2 mt-4">
+    <button id="catCancelBtn" class="btn btn-outline hidden flex-cancel" type="button" onclick="resetCatForm();renderCats()">Cancel</button>
+    <button id="catSaveBtn" class="btn btn-primary flex-1" type="button" onclick="saveCat()">Add category</button>
+  </div>
+  <p class="set-title">Quick add</p>
+  <div id="catSuggest" class="cat-grid"></div>
+  <p class="set-title">Your categories</p>
+  <div id="catList" class="set-group"></div>
 </div>
 
 <script>
@@ -1563,7 +1670,7 @@ const TOMBSTONE_DAYS = 90;
 let _data = [];
 let _activeWorkspaceData = [];
 let _filteredData = [];
-let _categories = ["Food & Dining", "Housing", "Utilities", "Transportation", "Entertainment", "Healthcare", "Salary", "Investments"];
+let _categories = ["Food & Kitchen", "Household Supplies", "Utilities bills", "Domestic Help", "Fuel & Vehicle Care", "Clothing", "Health", "Donations & Merit & Community", "Housing", "Transportation", "Entertainment", "Salary", "Investments"];
 let lineChartInstance = null;
 let pieChartInstance = null;
 let comparisonChartInstance = null;
@@ -1826,15 +1933,11 @@ function loadCategories() {
   if (_store && Array.isArray(_store.categories) && _store.categories.length) _categories = [..._store.categories];
 }
 function populateCategories() {
-  document.getElementById("expCategory").innerHTML = _categories.map((c) => `<option value="${c}">${c}</option>`).join("");
+  document.getElementById("expCategory").innerHTML = _categories.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  renderCatPicker();
 }
 function manageCategories() {
-  const res = prompt("Categories, comma separated:", _categories.join(", "));
-  if (res) {
-    _categories = res.split(",").map((s) => s.trim()).filter(Boolean);
-    saveCategories();
-    populateCategories();
-  }
+  openCats();
 }
 function initTheme() {
   const savedTheme = localStorage.getItem("lc_theme");
@@ -1863,7 +1966,7 @@ function uuid() {
   });
 }
 function emptyStore(seedLegacy) {
-  const st = { v: 1, expenses: [], categories: [..._categories], categoriesAt: 0, fx: null, fxAt: 0 };
+  const st = { v: 1, expenses: [], categories: [..._categories], categoriesAt: 0, catMeta: {}, fx: null, fxAt: 0 };
   if (seedLegacy) {
     try {
       const c = JSON.parse(localStorage.getItem("lc_categories"));
@@ -1893,6 +1996,7 @@ function normalizeStore(raw) {
   if (Array.isArray(raw.categories) && raw.categories.length) {
     st.categories = raw.categories;
     st.categoriesAt = Number(raw.categoriesAt) || 0;
+    st.catMeta = raw.catMeta && typeof raw.catMeta === "object" ? raw.catMeta : {};
   }
   if (raw.fx && raw.fx.MMK && raw.fx.THB) {
     st.fx = { MMK: Number(raw.fx.MMK), THB: Number(raw.fx.THB) };
@@ -1917,7 +2021,7 @@ function persistCache() {
 }
 function serialize(st) {
   const expenses = [...st.expenses].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-  return JSON.stringify({ v: 1, expenses, categories: st.categories, categoriesAt: st.categoriesAt, fx: st.fx, fxAt: st.fxAt });
+  return JSON.stringify({ v: 1, expenses, categories: st.categories, categoriesAt: st.categoriesAt, catMeta: st.catMeta || {}, fx: st.fx, fxAt: st.fxAt });
 }
 function rebuildData() {
   _data = _store.expenses.filter((e) => !e.deleted).sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.updatedAt - a.updatedAt);
@@ -1932,7 +2036,7 @@ function mergeStores(a, b) {
   const expenses = [...byId.values()].filter((e) => !(e.deleted && e.updatedAt < cutoff));
   const cat = (b.categoriesAt || 0) > (a.categoriesAt || 0) ? b : a;
   const fx = (b.fxAt || 0) > (a.fxAt || 0) ? b : a;
-  return { v: 1, expenses, categories: cat.categories, categoriesAt: cat.categoriesAt || 0, fx: fx.fx, fxAt: fx.fxAt || 0 };
+  return { v: 1, expenses, categories: cat.categories, categoriesAt: cat.categoriesAt || 0, catMeta: cat.catMeta || {}, fx: fx.fx, fxAt: fx.fxAt || 0 };
 }
 function commit() {
   persistCache();
@@ -2178,6 +2282,7 @@ function syncNow() {
       const again = await syncOnce();
       setBadge("synced");
       applyStoreToUI();
+      seedRequiredCategories();
       if (again) _syncQueued = true;
     } catch (e) {
       if (e.reauth) return;
@@ -2799,7 +2904,7 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
-const APP_VERSION = "2.0.0";
+const APP_VERSION = "2.1.0";
 let _updateReady = false;
 let _pendingHash = null;
 document.getElementById("appVersion").textContent = "v" + APP_VERSION;
@@ -2870,11 +2975,21 @@ setTimeout(() => checkForUpdate(true), 4e3);
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && !_updateReady) checkForUpdate(true);
 });
-const CAT_ICONS = [[/food|din|restaurant|grocer|coffee|meal/i, "🍽️"], [/hous|rent|home|mortgage/i, "🏠"], [/util|electric|water|internet|phone|bill/i, "💡"], [/transport|car|fuel|gas|taxi|metro|bus/i, "🚗"], [/entertain|movie|game|music|fun/i, "🎬"], [/health|medic|pharm|doctor/i, "🩺"], [/shop|cloth/i, "🛍️"], [/salary|wage|pay|income/i, "💼"], [/invest|saving/i, "📈"], [/travel|flight|hotel/i, "✈️"], [/edu|school|book/i, "🎓"]];
-function catIcon(c) {
-  const m = CAT_ICONS.find(([r]) => r.test(c || ""));
+const BASE_ICONS = [[/donat|merit|communit|charit|temple|church|zakat|alms/i, "🙏"], [/domestic|maid|helper|nanny|caretaker/i, "🧹"], [/household|suppl|cleaning|laundry|supermarket/i, "🧺"], [/fuel|vehicle|petrol|diesel|car care|garage|repair/i, "⛽"], [/food|kitchen|din|restaurant|grocer|coffee|meal/i, "🍽️"], [/util|electric|water|internet|phone|bill/i, "💡"], [/hous|rent|home|mortgage/i, "🏠"], [/transport|taxi|metro|bus|train/i, "🚌"], [/entertain|movie|game|music|fun/i, "🎬"], [/health|medic|pharm|doctor|clinic|hospital/i, "🩺"], [/cloth|apparel|shoe|fashion/i, "👕"], [/shop/i, "🛍️"], [/salary|wage|pay|income/i, "💼"], [/invest|saving/i, "📈"], [/travel|flight|hotel|trip/i, "✈️"], [/edu|school|book|tuition/i, "🎓"], [/insur/i, "🛡️"], [/pet|vet/i, "🐾"], [/gift/i, "🎁"], [/subscri/i, "📱"], [/personal|beauty|salon/i, "🧴"]];
+function baseIcon(c) {
+  const m = BASE_ICONS.find(([r]) => r.test(c || ""));
   return m ? m[1] : esc(String(c || "?").trim().charAt(0).toUpperCase());
 }
+function catMeta(c) {
+  return (_store.catMeta || {})[c] || {};
+}
+function catIcon(c) {
+  return catMeta(c).icon || baseIcon(c);
+}
+const _categoryColorBase = categoryColor;
+categoryColor = function(c) {
+  return catMeta(c).color || _categoryColorBase(c);
+};
 function chip(c) {
   return `<span class="chip" style="background:color-mix(in srgb,${categoryColor(c || "?")} 18%,transparent)">${catIcon(c)}</span>`;
 }
@@ -2986,15 +3101,155 @@ function deleteEditing() {
 const _prepEditOrig = prepEdit;
 prepEdit = function(id) {
   _prepEditOrig(id);
+  const it = _data.find((e) => e.id === id);
+  if (it) {
+    const s = document.getElementById("expCategory");
+    if (![...s.options].some((o) => o.value === it.category)) s.add(new Option(it.category, it.category));
+    s.value = it.category;
+  }
+  renderCatPicker();
   document.getElementById("deleteEditBtn").classList.remove("hidden");
   openFormSheet();
 };
 const _resetFormOrig = resetForm;
 resetForm = function() {
   _resetFormOrig();
+  renderCatPicker();
   document.getElementById("deleteEditBtn").classList.add("hidden");
 };
 Object.keys(localStorage).filter((k) => k.startsWith("lc_collapsed_")).forEach((k) => localStorage.removeItem(k));
+const REQUIRED_CATEGORIES = ["Food & Kitchen", "Donations & Merit & Community", "Utilities bills", "Household Supplies", "Domestic Help", "Fuel & Vehicle Care", "Clothing", "Health"];
+const SUGGESTED_CATEGORIES = ["Insurance", "Education", "Subscriptions", "Personal Care", "Pets", "Gifts", "Travel", "Savings", "Shopping", "Entertainment", "Transportation", "Housing", "Salary", "Investments", "Other"];
+const CAT_COLORS = ["#12B882", "#5B8DEF", "#F0616D", "#F5B83D", "#9B7BEA", "#2DB7D6", "#F28B54", "#E86AA6", "#8BC34A", "#6C7A96"];
+const CAT_EMOJI = ["🍽️", "🍚", "🏠", "💡", "🧹", "🧺", "🚗", "⛽", "👕", "🩺", "🙏", "🤝", "🎬", "🛍️", "🎓", "✈️", "💼", "📈", "🐾", "🎁", "💳", "📱", "🧴", "🛡️", "🔧", "☕", "🚌", "🌱"];
+let _catEdit = null, _catIcon = "", _catColor = "", _catSuggest = [];
+function nextColor(meta) {
+  const m = meta || _store.catMeta || {};
+  const used = new Set(Object.values(m).map((x) => x.color));
+  return CAT_COLORS.find((c) => !used.has(c)) || CAT_COLORS[Object.keys(m).length % CAT_COLORS.length];
+}
+function seedRequiredCategories() {
+  if (localStorage.getItem("lc_cat_seed") === "2") return;
+  localStorage.setItem("lc_cat_seed", "2");
+  const have = new Set(_categories.map((c) => c.toLowerCase()));
+  const add = REQUIRED_CATEGORIES.filter((c) => !have.has(c.toLowerCase()));
+  if (!add.length) return;
+  const m = { ..._store.catMeta || {} };
+  add.forEach((c) => {
+    _categories.push(c);
+    m[c] = { icon: baseIcon(c), color: nextColor(m) };
+  });
+  _store.catMeta = m;
+  saveCategories();
+}
+function renderCatPicker() {
+  const box = document.getElementById("catPicker");
+  if (!box) return;
+  const cur = document.getElementById("expCategory").value;
+  box.innerHTML = _categories.map((c, i) => `<button type="button" class="cat-pill${c === cur ? " on" : ""}" onclick="pickCategory(${i})"><span>${catIcon(c)}</span>${esc(c)}</button>`).join("") + '<button type="button" class="cat-pill add" onclick="openCats()">+ New</button>';
+}
+function pickCategory(i) {
+  document.getElementById("expCategory").value = _categories[i];
+  renderCatPicker();
+}
+function renderCatPreview() {
+  const n = document.getElementById("catName").value.trim();
+  document.getElementById("catPreview").innerHTML = `<span class="chip" style="background:color-mix(in srgb,${_catColor || "#6C7A96"} 20%,transparent)">${_catIcon || (n ? baseIcon(n) : "🏷️")}</span>`;
+}
+function renderCats() {
+  const used = {};
+  _store.expenses.forEach((e) => {
+    if (!e.deleted) used[e.category] = (used[e.category] || 0) + 1;
+  });
+  document.getElementById("catList").innerHTML = _categories.map((c, i) => `<div class="cat-item">${chip(c)}<div class="tx-main"><div class="tx-title">${esc(c)}</div><div class="tx-sub">${used[c] || 0} transactions</div></div><button class="link" onclick="editCat(${i})">Edit</button><button class="link danger" onclick="removeCat(${i})">Delete</button></div>`).join("");
+  _catSuggest = SUGGESTED_CATEGORIES.filter((s) => !_categories.some((c) => c.toLowerCase() === s.toLowerCase()));
+  document.getElementById("catSuggest").innerHTML = _catSuggest.length ? _catSuggest.map((s, i) => `<button type="button" class="cat-pill" onclick="quickAddCat(${i})"><span>${baseIcon(s)}</span>+ ${esc(s)}</button>`).join("") : '<span class="muted text-sm">All suggestions are added.</span>';
+  document.getElementById("catIcons").innerHTML = CAT_EMOJI.map((e, i) => `<button type="button" class="emoji-btn${_catIcon === e ? " on" : ""}" onclick="pickCatIcon(${i})">${e}</button>`).join("");
+  document.getElementById("catColors").innerHTML = CAT_COLORS.map((c, i) => `<button type="button" class="swatch${_catColor === c ? " on" : ""}" style="background:${c}" onclick="pickCatColor(${i})" aria-label="Colour ${i + 1}"></button>`).join("");
+  renderCatPreview();
+}
+function pickCatIcon(i) {
+  _catIcon = CAT_EMOJI[i];
+  renderCats();
+}
+function pickCatColor(i) {
+  _catColor = CAT_COLORS[i];
+  renderCats();
+}
+function resetCatForm() {
+  _catEdit = null;
+  _catIcon = "";
+  _catColor = "";
+  document.getElementById("catName").value = "";
+  document.getElementById("catSaveBtn").textContent = "Add category";
+  document.getElementById("catCancelBtn").classList.add("hidden");
+}
+function openCats() {
+  resetCatForm();
+  renderCats();
+  document.getElementById("catSheet").classList.add("open");
+  document.getElementById("catScrim").classList.add("show");
+}
+function closeCats() {
+  document.getElementById("catSheet").classList.remove("open");
+  document.getElementById("catScrim").classList.remove("show");
+  renderCatPicker();
+}
+function editCat(i) {
+  const c = _categories[i], m = catMeta(c);
+  _catEdit = i;
+  _catIcon = m.icon || "";
+  _catColor = m.color || "";
+  document.getElementById("catName").value = c;
+  document.getElementById("catSaveBtn").textContent = "Save changes";
+  document.getElementById("catCancelBtn").classList.remove("hidden");
+  renderCats();
+  document.getElementById("catSheet").scrollTo({ top: 0, behavior: "smooth" });
+  document.getElementById("catName").focus();
+}
+function saveCat() {
+  const name = document.getElementById("catName").value.trim();
+  if (!name) return showToast("Enter a category name.");
+  if (_categories.some((c, i) => c.toLowerCase() === name.toLowerCase() && i !== _catEdit)) return showToast("That category already exists.");
+  const meta = { ..._store.catMeta || {} };
+  if (_catEdit !== null) {
+    const old = _categories[_catEdit];
+    if (old !== name) {
+      const now = Date.now();
+      delete meta[old];
+      _categories[_catEdit] = name;
+      _store.expenses = _store.expenses.map((e) => e.category === old ? { ...e, category: name, updatedAt: now } : e);
+    }
+  } else {
+    _categories.push(name);
+  }
+  meta[name] = { icon: _catIcon || baseIcon(name), color: _catColor || nextColor(meta) };
+  _store.catMeta = meta;
+  saveCategories();
+  resetCatForm();
+  renderCats();
+  showToast("Category saved");
+}
+function quickAddCat(i) {
+  const name = _catSuggest[i];
+  if (!name) return;
+  const meta = { ..._store.catMeta || {} };
+  _categories.push(name);
+  meta[name] = { icon: baseIcon(name), color: nextColor(meta) };
+  _store.catMeta = meta;
+  saveCategories();
+  renderCats();
+  showToast(name + " added");
+}
+function removeCat(i) {
+  if (_categories.length <= 1) return showToast("Keep at least one category.");
+  const c = _categories[i];
+  const n = _store.expenses.filter((e) => !e.deleted && e.category === c).length;
+  if (!confirm(n ? `Delete "${c}"? Its ${n} transaction(s) keep the name but it leaves the list.` : `Delete "${c}"?`)) return;
+  _categories.splice(i, 1);
+  saveCategories();
+  renderCats();
+}
 
 </script>
 </body>
