@@ -1401,6 +1401,369 @@ input[type=checkbox] {
 #catSheet {
   z-index: 120;
 }
+:root {
+  --ease:cubic-bezier(.22,1,.36,1);
+  --ease-in-out:cubic-bezier(.65,0,.35,1);
+  --glow:0 0 0 4px rgba(var(--forest-rgb),.2);
+  --shadow:0 1px 2px rgba(16,18,24,.04),0 6px 20px rgba(16,18,24,.04);
+}
+html.dark {
+  --shadow:0 1px 2px rgba(0,0,0,.25),0 8px 24px rgba(0,0,0,.28);
+}
+html {
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
+}
+html,
+body {
+  touch-action: manipulation;
+}
+canvas {
+  touch-action: pan-y;
+}
+body {
+  text-rendering: optimizeLegibility;
+  -webkit-touch-callout: none;
+}
+input,
+textarea,
+.tx-title,
+.tx-sub,
+.field {
+  -webkit-touch-callout: default;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--rule-strong);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-faint);
+  background-clip: content-box;
+  border: 2px solid transparent;
+}
+h1,
+h2,
+h3,
+h4,
+.card-h h3,
+.hero-period,
+.empty,
+.modal-box p {
+  text-wrap: balance;
+}
+p,
+.tx-sub,
+.muted {
+  text-wrap: pretty;
+}
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--paper-solid), 0 0 0 4px var(--ink);
+}
+.field:focus,
+select.field:focus,
+.range-select:focus-visible,
+.set-row select:focus-visible {
+  outline: none;
+  border-color: var(--forest);
+  background: var(--paper-solid);
+  box-shadow: var(--glow);
+}
+button,
+.tx,
+.tile,
+.set-row,
+.cat-pill,
+.chips button,
+.tabbar button,
+.side-nav button,
+.pill-btn,
+.btn,
+.link,
+.x-btn,
+.fab,
+.emoji-btn,
+.swatch,
+.range-select,
+.field,
+.cat-item {
+  transition:
+    transform .22s var(--ease),
+    background-color .25s var(--ease),
+    border-color .25s var(--ease),
+    box-shadow .25s var(--ease),
+    color .2s var(--ease),
+    opacity .2s var(--ease);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.field,
+.tx-title,
+.tx-sub {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.btn:active,
+.pill-btn:active,
+.cat-pill:active,
+.chips button:active {
+  transform: scale(.96);
+}
+.tx:active,
+.set-row:active,
+.cat-item:active {
+  transform: scale(.985);
+  background: var(--paper-2);
+}
+.tabbar button:active,
+.side-nav button:active {
+  transform: scale(.9);
+}
+.x-btn:active,
+.emoji-btn:active,
+.swatch:active {
+  transform: scale(.88);
+}
+.link:active {
+  opacity: .55;
+}
+.fab:active {
+  transform: scale(.9);
+}
+@media (hover: hover) {
+  .tx:hover,
+  .set-row:hover {
+    background: var(--paper);
+  }
+  .chips button:not(.active):hover,
+  .cat-pill:not(.on):hover,
+  .pill-btn:hover,
+  .range-select:hover {
+    background: var(--paper-2);
+  }
+  .btn-outline:hover {
+    background: var(--paper-2);
+  }
+  .link:hover {
+    color: var(--ink);
+  }
+  .x-btn:hover {
+    background: var(--rule);
+  }
+  .fab:hover {
+    transform: translateY(-2px);
+  }
+  .emoji-btn:hover {
+    background: var(--rule);
+  }
+}
+.card {
+  box-shadow: var(--shadow);
+}
+.btn-primary {
+  box-shadow: 0 6px 16px rgba(16, 18, 24, .18);
+}
+.btn-primary:active {
+  box-shadow: 0 2px 6px rgba(16, 18, 24, .18);
+}
+.screen {
+  animation: rise .5s var(--ease) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.bar-fill {
+  transition: width .7s var(--ease), background-color .3s var(--ease);
+}
+.sheet {
+  transition: transform .5s var(--ease);
+  overscroll-behavior: contain;
+}
+.sheet-scrim {
+  transition: opacity .35s var(--ease);
+}
+#toast {
+  transition: transform .5s var(--ease);
+}
+.tabbar button {
+  position: relative;
+}
+.tabbar button.active::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 22px;
+  height: 3px;
+  margin-left: -11px;
+  border-radius: 0 0 4px 4px;
+  background: var(--ink);
+  animation: rise .3s var(--ease) both;
+}
+.tabbar button.active svg {
+  stroke-width: 2.3;
+}
+.tabbar button svg {
+  transition: transform .3s var(--ease);
+}
+.tabbar button.active svg {
+  transform: translateY(-1px);
+}
+.side-nav button.active {
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 12px;
+  scrollbar-width: none;
+}
+.filters::-webkit-scrollbar {
+  display: none;
+}
+.flt-num {
+  width: 84px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  font-size: 13px;
+  border-radius: 999px;
+  background: var(--paper-solid);
+  border: 1px solid var(--rule);
+}
+.filters .range-select {
+  max-width: none;
+}
+#fltClear {
+  flex-shrink: 0;
+  color: var(--rust);
+}
+#filterSummary {
+  margin: 0 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+.cmp {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rep-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+}
+.rep-row + .rep-row {
+  border-top: 1px solid var(--rule);
+}
+.rep-name {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.rep-val {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.delta {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 99px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.delta.good {
+  background: rgba(var(--forest-rgb), .14);
+  color: var(--forest);
+}
+.delta.bad {
+  background: color-mix(in srgb, var(--rust) 14%, transparent);
+  color: var(--rust);
+}
+.delta.flat {
+  background: var(--paper-2);
+  color: var(--ink-soft);
+}
+.tiles.four {
+  grid-template-columns: repeat(2, 1fr);
+  margin-top: 6px;
+}
+.tile-sub {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (min-width: 960px) {
+  .tiles.four {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .sheet {
+    transition: transform .5s var(--ease), opacity .3s var(--ease);
+  }
+}
+@media (pointer: coarse) {
+  input.field,
+  select.field,
+  textarea.field,
+  .range-select,
+  .set-row select,
+  .flt-num,
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  input.field-amount {
+    font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 </style>
 </head>
@@ -1487,6 +1850,7 @@ input[type=checkbox] {
               <h2 id="statNetFlow" class="hero-figure">0.00</h2>
               <div class="track"><i id="flowBar" class="bar-fill"></i></div>
               <p id="flowNote"></p>
+              <p id="flowCompare" class="cmp"></p>
               <div class="tiles">
                 <div class="tile"><p class="eyebrow">Income</p><h3 id="statIncome" class="stat-figure credit">0.00</h3><span id="sparkIncome" class="spark"></span></div>
                 <div class="tile"><p class="eyebrow">Spent</p><h3 id="statExpense" class="stat-figure">0.00</h3><span id="sparkExpense" class="spark"></span></div>
@@ -1513,6 +1877,21 @@ input[type=checkbox] {
           </div>
           <button class="chips-btn pill-btn" id="selectToggle" onclick="toggleSelectMode()">Select</button>
         </div>
+        <div class="filters" id="filterBar">
+          <div class="chips" id="typeChips">
+            <button data-t="all" class="active" onclick="setTypeFilter('all')">All</button>
+            <button data-t="expense" onclick="setTypeFilter('expense')">Expenses</button>
+            <button data-t="income" onclick="setTypeFilter('income')">Income</button>
+          </div>
+          <select id="fltCat" class="range-select" onchange="setFilter('cat',this.value)" aria-label="Category filter"></select>
+          <select id="fltSort" class="range-select" onchange="setFilter('sort',this.value)" aria-label="Sort">
+            <option value="new">Newest</option><option value="old">Oldest</option><option value="big">Largest</option><option value="small">Smallest</option>
+          </select>
+          <input id="fltMin" type="number" inputmode="decimal" placeholder="Min" class="field flt-num" oninput="setFilter('min',this.value)">
+          <input id="fltMax" type="number" inputmode="decimal" placeholder="Max" class="field flt-num" oninput="setFilter('max',this.value)">
+          <button id="fltClear" class="link hidden" onclick="clearFilters()">Clear</button>
+        </div>
+        <p id="filterSummary"></p>
         <div class="sel-bar">
           <label class="flex items-center gap-2"><input type="checkbox" id="masterCheckbox" onclick="toggleSelectAllRows(this)"> All</label>
           <button id="bulkDeleteBtn" onclick="handleBulkDelete()" class="link danger hidden">Delete (<span id="bulkSelectCount">0</span>)</button>
@@ -1531,6 +1910,15 @@ input[type=checkbox] {
       </section>
 
       <section class="screen" id="screen-insights">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-h"><h3>Period report</h3><span id="reportVs" class="muted text-xs"></span></div>
+          <div id="reportRows"></div>
+          <div id="reportTiles" class="tiles four"></div>
+        </div>
+        <div class="grid even" style="margin-bottom:16px;">
+          <div class="card"><div class="card-h"><h3>Biggest changes</h3></div><div id="reportMovers"></div></div>
+          <div class="card"><div class="card-h"><h3>Last 6 months</h3></div><div class="chart-box"><canvas id="trendChart"></canvas></div></div>
+        </div>
         <div id="chartsSectorBody" class="stackcol">
           <div class="card">
             <div class="card-h"><h3>Cash flow</h3><span><span id="chartSecondaryUnitLabel" class="mono muted text-sm">USD</span> <button class="link" onclick="lineChartInstance &amp;&amp; lineChartInstance.resetZoom()">Reset zoom</button></span></div>
@@ -1814,6 +2202,7 @@ function refreshAllViews() {
   renderHeatmap();
   renderLedgerTable(_filteredData);
   renderOverviewExtras();
+  renderReports();
 }
 function initializeDefaultPickerValues() {
   const now = new Date();
@@ -1916,13 +2305,14 @@ function executeDataPipelineFilter() {
   }
   titleEl.innerText = label || "Select a range";
   _activeWorkspaceData = filteredSet;
-  _filteredData = [..._activeWorkspaceData];
   _currentPage = 1;
   updateMetrics();
   renderCharts();
   renderHeatmap();
-  renderLedgerTable(_filteredData);
   renderOverviewExtras();
+  renderReports();
+  populateFilterCats();
+  applyFilters();
 }
 function saveCategories() {
   _store.categories = [..._categories];
@@ -1935,6 +2325,7 @@ function loadCategories() {
 function populateCategories() {
   document.getElementById("expCategory").innerHTML = _categories.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
   renderCatPicker();
+  populateFilterCats();
 }
 function manageCategories() {
   openCats();
@@ -2687,13 +3078,8 @@ function renderHeatmap() {
   }
   legend.innerHTML = `<span>Less</span>${HEAT_SHADES.map((c) => `<span class="legend-swatch" style="background:${c};"></span>`).join("")}<span>More</span>`;
 }
-function filterLedger(term) {
-  const t = term.toLowerCase().trim();
-  _filteredData = t ? _activeWorkspaceData.filter(
-    (e) => e.category.toLowerCase().includes(t) || e.description && e.description.toLowerCase().includes(t) || e.amount.toString().includes(t) || e.currency && e.currency.toLowerCase().includes(t) || e.date.includes(t)
-  ) : [..._activeWorkspaceData];
-  _currentPage = 1;
-  renderLedgerTable(_filteredData);
+function filterLedger() {
+  applyFilters();
 }
 function categoryColor(cat) {
   const idx = Math.abs([...cat].reduce((a, c) => a + c.charCodeAt(0), 0)) % PALETTE.length;
@@ -2904,7 +3290,7 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
-const APP_VERSION = "2.1.0";
+const APP_VERSION = "2.2.0";
 let _updateReady = false;
 let _pendingHash = null;
 document.getElementById("appVersion").textContent = "v" + APP_VERSION;
@@ -2999,10 +3385,10 @@ function signedMoney(n) {
 function txRow(e, selectable) {
   const income = (e.type || "expense") === "income";
   const raw = parseFloat(e.amount), src = e.currency || "USD";
-  const conv = convertCurrency(raw, src, _globalDisplayCurrency);
-  const sub = [e.description ? esc(e.category) : "", src !== _globalDisplayCurrency ? formatCurrencyDisplay(raw, src) : ""].filter(Boolean).join(" · ");
+  const conv2 = convertCurrency(raw, src, _globalDisplayCurrency);
+  const sub = [e.description && e.description !== e.category ? esc(e.category) : "", src !== _globalDisplayCurrency ? formatCurrencyDisplay(raw, src) : ""].filter(Boolean).join(" · ");
   const sel = selectable ? `<label class="tx-sel" onclick="event.stopPropagation()"><input type="checkbox" data-id="${esc(e.id)}" onclick="handleRowCheckboxClick()" class="row-checkbox"></label>` : "";
-  return `<div class="tx" onclick="prepEdit('${esc(e.id)}')">${sel}${chip(e.category)}<div class="tx-main"><div class="tx-title">${esc(e.description || e.category)}</div><div class="tx-sub">${sub || esc(e.date)}</div></div><div class="tx-amt ${income ? "credit" : ""}">${income ? "+" : "−"}${formatCurrencyDisplay(conv, _globalDisplayCurrency)}</div></div>`;
+  return `<div class="tx" onclick="prepEdit('${esc(e.id)}')">${sel}${chip(e.category)}<div class="tx-main"><div class="tx-title">${esc(e.description || e.category)}</div><div class="tx-sub">${sub || esc(e.date)}</div></div><div class="tx-amt ${income ? "credit" : ""}">${income ? "+" : "−"}${formatCurrencyDisplay(conv2, _globalDisplayCurrency)}</div></div>`;
 }
 function dayLabel(d) {
   const f = (x) => x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
@@ -3023,6 +3409,12 @@ function renderLedgerTable(dataArray = _filteredData) {
   }
   const total = dataArray.length;
   const start = (_currentPage - 1) * _pageSize, end = Math.min(start + _pageSize, total);
+  if (_filters.sort === "big" || _filters.sort === "small") {
+    body.innerHTML = `<div class="card flush">${dataArray.slice(start, end).map((e) => txRow(e, true)).join("")}</div>`;
+    updatePaginationControls(total, start, end);
+    evaluateBulkActionToolbarState();
+    return;
+  }
   const groups = new Map();
   dataArray.slice(start, end).forEach((e) => {
     if (!groups.has(e.date)) groups.set(e.date, []);
@@ -3065,6 +3457,7 @@ function showScreen(n) {
   if (n === "insights") requestAnimationFrame(() => {
     renderCharts();
     renderHeatmap();
+    renderTrend();
   });
   if (n === "tx") renderLedgerTable(_filteredData);
 }
@@ -3250,6 +3643,217 @@ function removeCat(i) {
   saveCategories();
   renderCats();
 }
+const _filters = { type: "all", cat: "", sort: "new", min: "", max: "" };
+let trendChartInstance = null;
+const CHART_FONT = "Manrope, system-ui, sans-serif";
+const conv = (e) => convertCurrency(parseFloat(e.amount), e.currency || "USD", _globalDisplayCurrency);
+const money = (n) => (n < 0 ? "−" : "") + formatCurrencyDisplay(Math.abs(n), _globalDisplayCurrency);
+const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function populateFilterCats() {
+  const sel = document.getElementById("fltCat");
+  if (!sel) return;
+  const names = [...new Set([..._categories, ...(_activeWorkspaceData || []).map((e) => e.category)])];
+  if (_filters.cat && !names.includes(_filters.cat)) _filters.cat = "";
+  sel.innerHTML = '<option value="">All categories</option>' + names.map((c) => `<option value="${esc(c)}"${c === _filters.cat ? " selected" : ""}>${esc(c)}</option>`).join("");
+}
+function applyFilters() {
+  const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+  const min = parseFloat(_filters.min), max = parseFloat(_filters.max);
+  const list = (_activeWorkspaceData || []).filter((e) => {
+    if (_filters.type !== "all" && (e.type || "expense") !== _filters.type) return false;
+    if (_filters.cat && e.category !== _filters.cat) return false;
+    if (!isNaN(min) || !isNaN(max)) {
+      const v = conv(e);
+      if (!isNaN(min) && v < min) return false;
+      if (!isNaN(max) && v > max) return false;
+    }
+    if (!q) return true;
+    return e.category.toLowerCase().includes(q) || (e.description || "").toLowerCase().includes(q) || String(e.amount).includes(q) || (e.currency || "").toLowerCase().includes(q) || e.date.includes(q);
+  });
+  if (_filters.sort === "old") list.sort((a, b) => a.date.localeCompare(b.date));
+  else if (_filters.sort === "big") list.sort((a, b) => conv(b) - conv(a));
+  else if (_filters.sort === "small") list.sort((a, b) => conv(a) - conv(b));
+  _filteredData = list;
+  _currentPage = 1;
+  renderLedgerTable(_filteredData);
+  const active = _filters.type !== "all" || _filters.cat || _filters.min !== "" || _filters.max !== "" || _filters.sort !== "new" || q;
+  document.getElementById("fltClear").classList.toggle("hidden", !active);
+  document.querySelectorAll("#typeChips button").forEach((b) => b.classList.toggle("active", b.dataset.t === _filters.type));
+  const net = list.reduce((a, e) => a + ((e.type || "expense") === "income" ? 1 : -1) * conv(e), 0);
+  document.getElementById("filterSummary").textContent = list.length ? `${list.length} of ${_activeWorkspaceData.length} transactions · net ${money(net)}` : "";
+}
+function setTypeFilter(t) {
+  _filters.type = t;
+  applyFilters();
+}
+function setFilter(k, v) {
+  _filters[k] = v;
+  applyFilters();
+}
+function clearFilters() {
+  Object.assign(_filters, { type: "all", cat: "", sort: "new", min: "", max: "" });
+  ["fltMin", "fltMax", "searchInput"].forEach((id) => document.getElementById(id).value = "");
+  document.getElementById("fltSort").value = "new";
+  populateFilterCats();
+  applyFilters();
+}
+function periodBounds() {
+  const mode = document.getElementById("primaryTimeframeSelector").value, now = new Date();
+  let s, e;
+  if (mode === "current-week") {
+    s = new Date(now);
+    s.setDate(now.getDate() - now.getDay());
+    e = new Date(s);
+    e.setDate(s.getDate() + 6);
+  } else if (mode === "current-month") {
+    s = new Date(now.getFullYear(), now.getMonth(), 1);
+    e = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  } else if (mode === "current-year") {
+    s = new Date(now.getFullYear(), 0, 1);
+    e = new Date(now.getFullYear(), 11, 31);
+  } else if (mode === "specific-month") {
+    const v = document.getElementById("pickerSpecificMonth").value;
+    if (!v) return null;
+    const [y, m] = v.split("-").map(Number);
+    s = new Date(y, m - 1, 1);
+    e = new Date(y, m, 0);
+  } else if (mode === "specific-year") {
+    const y = +document.getElementById("pickerSpecificYear").value;
+    if (!y) return null;
+    s = new Date(y, 0, 1);
+    e = new Date(y, 11, 31);
+  } else if (mode === "specific-week") {
+    const v = document.getElementById("pickerSpecificWeek").value;
+    if (!v) return null;
+    const [y, w] = v.split("-W").map(Number);
+    const dow = (new Date(y, 0, 4).getDay() + 6) % 7;
+    s = new Date(y, 0, 4 - dow + (w - 1) * 7);
+    e = new Date(s);
+    e.setDate(s.getDate() + 6);
+  } else if (mode === "custom-range") {
+    s = new Date(document.getElementById("customRangeStart").value + "T00:00:00");
+    e = new Date(document.getElementById("customRangeEnd").value + "T00:00:00");
+    if (isNaN(s) || isNaN(e)) return null;
+  } else return null;
+  s.setHours(0, 0, 0, 0);
+  e.setHours(0, 0, 0, 0);
+  const days = Math.round((e - s) / 864e5) + 1;
+  let ps, pe;
+  if (/month/.test(mode)) {
+    ps = new Date(s.getFullYear(), s.getMonth() - 1, 1);
+    pe = new Date(s.getFullYear(), s.getMonth(), 0);
+  } else if (/year/.test(mode)) {
+    ps = new Date(s.getFullYear() - 1, 0, 1);
+    pe = new Date(s.getFullYear() - 1, 11, 31);
+  } else {
+    pe = new Date(s);
+    pe.setDate(s.getDate() - 1);
+    ps = new Date(pe);
+    ps.setDate(pe.getDate() - days + 1);
+  }
+  return { s, e, ps, pe, days, mode };
+}
+function sumSet(list) {
+  const r = { inc: 0, exp: 0, n: list.length, cats: {}, big: null };
+  list.forEach((e) => {
+    const v = conv(e);
+    if ((e.type || "expense") === "income") r.inc += v;
+    else {
+      r.exp += v;
+      r.cats[e.category] = (r.cats[e.category] || 0) + v;
+      if (!r.big || v > r.big.v) r.big = { v, e };
+    }
+  });
+  return r;
+}
+function deltaPill(cur, prev, goodUp) {
+  const base = Math.abs(prev);
+  if (!(base > 0)) return `<span class="delta flat">${cur > 0 ? "new" : "–"}</span>`;
+  const d = (cur - prev) / base * 100;
+  if (Math.abs(d) < 0.5) return '<span class="delta flat">same</span>';
+  return `<span class="delta ${(goodUp ? d > 0 : d < 0) ? "good" : "bad"}">${d > 0 ? "↑" : "↓"} ${Math.abs(Math.round(d))}%</span>`;
+}
+function renderReports() {
+  const rows = document.getElementById("reportRows");
+  if (!rows) return;
+  const b = periodBounds(), cur = sumSet(_activeWorkspaceData || []);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const isCurrent = b && b.mode.startsWith("current");
+  let days;
+  if (b) days = isCurrent ? Math.max(1, Math.round((today - b.s) / 864e5) + 1) : b.days;
+  else {
+    const ds = (_activeWorkspaceData || []).map((e) => e.date).sort();
+    days = ds.length ? Math.max(1, Math.round((today - new Date(ds[0] + "T00:00:00")) / 864e5) + 1) : 1;
+  }
+  let prev = null, label = "";
+  if (b) {
+    let pe = b.pe;
+    if (isCurrent) {
+      const lim = new Date(b.ps);
+      lim.setDate(b.ps.getDate() + days - 1);
+      if (lim < pe) pe = lim;
+    }
+    prev = sumSet(_data.filter((e) => e.date >= ymd(b.ps) && e.date <= ymd(pe)));
+    label = /month/.test(b.mode) ? b.ps.toLocaleString("default", { month: "long", year: "numeric" }) : /year/.test(b.mode) ? "Year " + b.ps.getFullYear() : ymd(b.ps) + " to " + ymd(b.pe);
+  }
+  document.getElementById("reportVs").textContent = prev ? "vs " + label : "";
+  const net = cur.inc - cur.exp, pnet = prev ? prev.inc - prev.exp : 0;
+  const row = (name, c, p, up, cls) => `<div class="rep-row"><span class="rep-name">${name}</span><span class="rep-val mono ${cls}">${money(c)}</span>${prev ? deltaPill(c, p, up) : ""}</div>`;
+  rows.innerHTML = row("Income", cur.inc, prev && prev.inc, true, "credit") + row("Spent", cur.exp, prev && prev.exp, false, "") + row("Net", net, pnet, true, net >= 0 ? "credit" : "debit") + (prev ? "" : '<p class="muted text-sm" style="margin:10px 0 0">Pick a week, month, year or custom range to compare with the previous period.</p>');
+  const tile = (t, v, s) => `<div class="tile"><p class="eyebrow">${t}</p><h3 class="stat-figure">${v}</h3>${s ? `<p class="tile-sub">${esc(s)}</p>` : ""}</div>`;
+  document.getElementById("reportTiles").innerHTML = tile("Avg per day", money(cur.exp / days), "over " + days + " day" + (days === 1 ? "" : "s")) + tile("Largest expense", cur.big ? money(cur.big.v) : "–", cur.big ? cur.big.e.description || cur.big.e.category : "") + tile("Transactions", String(cur.n), "") + tile("Savings rate", cur.inc > 0 ? Math.round((cur.inc - cur.exp) / cur.inc * 100) + "%" : "n/a", cur.inc > 0 ? "" : "no income");
+  const mv = document.getElementById("reportMovers");
+  if (prev) {
+    const names = [...new Set([...Object.keys(cur.cats), ...Object.keys(prev.cats)])];
+    const moves = names.map((c) => ({ c, d: (cur.cats[c] || 0) - (prev.cats[c] || 0), a: prev.cats[c] || 0, b: cur.cats[c] || 0 })).filter((m) => Math.abs(m.d) > 5e-3).sort((x, y) => Math.abs(y.d) - Math.abs(x.d)).slice(0, 5);
+    mv.innerHTML = moves.length ? moves.map((m) => `<div class="cat-row">${chip(m.c)}<div class="grow"><div class="cat-top"><span>${esc(m.c)}</span><b class="mono ${m.d > 0 ? "debit" : "credit"}">${m.d > 0 ? "+" : "−"}${formatCurrencyDisplay(Math.abs(m.d), _globalDisplayCurrency)}</b></div><div class="tx-sub">${formatCurrencyDisplay(m.a, _globalDisplayCurrency)} → ${formatCurrencyDisplay(m.b, _globalDisplayCurrency)}</div></div></div>`).join("") : '<div class="empty">No category changes yet.</div>';
+  } else mv.innerHTML = '<div class="empty">Pick a specific period to see what changed.</div>';
+  const fc = document.getElementById("flowCompare");
+  fc.innerHTML = prev && prev.exp > 0 ? `${deltaPill(cur.exp, prev.exp, false)}<span>spending vs ${esc(label)}</span>` : "";
+  renderTrend();
+}
+function renderTrend() {
+  const cv = document.getElementById("trendChart");
+  if (!cv || typeof Chart === "undefined" || !document.getElementById("screen-insights").classList.contains("active")) return;
+  const b = periodBounds(), end = b ? b.e : new Date();
+  const months = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(end.getFullYear(), end.getMonth() - i, 1);
+    months.push({ key: d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"), label: d.toLocaleString("default", { month: "short" }), inc: 0, exp: 0 });
+  }
+  _data.forEach((e) => {
+    const m = months.find((x) => x.key === e.date.slice(0, 7));
+    if (m) {
+      if ((e.type || "expense") === "income") m.inc += conv(e);
+      else m.exp += conv(e);
+    }
+  });
+  const dark = document.documentElement.classList.contains("dark");
+  const text = dark ? "#A3A9BA" : "#5A6072", grid = dark ? "#22252E" : "#E7E9EE";
+  if (trendChartInstance) trendChartInstance.destroy();
+  trendChartInstance = new Chart(cv.getContext("2d"), {
+    type: "bar",
+    data: { labels: months.map((m) => m.label), datasets: [
+      { label: "Income", data: months.map((m) => m.inc), backgroundColor: "#12B882", borderRadius: 6, maxBarThickness: 18 },
+      { label: "Spent", data: months.map((m) => m.exp), backgroundColor: "#F0616D", borderRadius: 6, maxBarThickness: 18 }
+    ] },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 700, easing: "easeOutQuart" },
+      plugins: {
+        legend: { position: "bottom", labels: { color: text, usePointStyle: true, boxWidth: 8, font: { family: CHART_FONT, weight: "600" } } },
+        tooltip: { callbacks: { label: (c) => c.dataset.label + ": " + formatCurrencyDisplay(c.parsed.y, _globalDisplayCurrency) } }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: text, font: { family: CHART_FONT } } },
+        y: { beginAtZero: true, grid: { color: grid }, border: { display: false }, ticks: { color: text, font: { family: CHART_FONT }, callback: (v) => new Intl.NumberFormat(void 0, { notation: "compact" }).format(v) } }
+      }
+    }
+  });
+}
+new MutationObserver(() => renderTrend()).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
 </script>
 </body>
