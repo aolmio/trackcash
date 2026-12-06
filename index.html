@@ -2150,6 +2150,59 @@ body[data-screen=more] .fab {
     margin-bottom: -24px;
   }
 }
+.sug-card {
+  background: var(--paper-solid);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+.sug-top {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.sug-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sug-chip {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: var(--paper-2);
+  color: var(--ink-soft);
+}
+.sug-chip.t {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.sug-card .x-btn {
+  width: 26px;
+  height: 26px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.sug-card .tx-sub {
+  margin: 10px 0 0;
+}
+.sug-card .tx-sub b {
+  color: var(--ink);
+}
+.sug-card .btn {
+  padding: 11px 16px;
+  font-size: 14px;
+}
+#mergeSuggest .cat-head {
+  margin: 4px 6px 10px;
+}
+#mergeSuggest {
+  margin-bottom: 6px;
+}
 
 </style>
 </head>
@@ -2434,6 +2487,7 @@ body[data-screen=more] .fab {
 <div id="catScrim" class="sheet-scrim" onclick="closeCats()"></div>
 <div id="catSheet" class="sheet">
   <div class="sheet-h"><h4>Categories</h4><button class="x-btn" onclick="closeCats()" aria-label="Close">&times;</button></div>
+  <div id="mergeSuggest"></div>
   <div class="flex items-center gap-3">
     <span id="catPreview"></span>
     <input id="catName" class="field" placeholder="New category name" maxlength="40" oninput="renderCatPreview()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveCat();}">
@@ -3086,6 +3140,7 @@ function syncNow() {
       setBadge("synced");
       applyStoreToUI();
       seedRequiredCategories();
+      adoptOrphanCategories();
       if (again) _syncQueued = true;
     } catch (e) {
       if (e.reauth) return;
@@ -3647,6 +3702,11 @@ async function importData(event) {
       items.forEach((it) => upsertExpense(it, null, true));
       commit();
       showToast(`Imported ${items.length} records`);
+      adoptOrphanCategories();
+      const groups = suggestMerges().length;
+      if (groups) askConfirm({ title: "Combine similar categories?", message: `${groups} group${groups === 1 ? "" : "s"} of similar categories found. Review and merge them now?`, ok: "Review", icon: "U0001F500" }).then((go) => {
+        if (go) openCats();
+      });
     } catch (err) {
       showToast("Import error: " + err.message);
     }
@@ -3704,7 +3764,7 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
-const APP_VERSION = "2.4.0";
+const APP_VERSION = "2.5.0";
 let _updateReady = false;
 let _pendingHash = null;
 document.getElementById("appVersion").textContent = "v" + APP_VERSION;
@@ -3995,6 +4055,7 @@ function resetCatForm() {
   document.getElementById("catCancelBtn").classList.add("hidden");
 }
 function openCats() {
+  adoptOrphanCategories();
   _mergeMode = false;
   _mergeSel.clear();
   document.getElementById("mergeToggle").textContent = "Merge";
@@ -4060,7 +4121,18 @@ async function removeCat(i) {
   if (_categories.length <= 1) return showToast("Keep at least one category.");
   const c = _categories[i];
   const n = _store.expenses.filter((e) => !e.deleted && e.category === c).length;
-  if (!await askConfirm({ title: `Delete "${c}"?`, message: n ? `${n} transaction${n === 1 ? " keeps" : "s keep"} this name, but it is removed from your category list.` : "It will be removed from your category list.", ok: "Delete", danger: true, icon: "🏷️" })) return;
+  if (n) {
+    const go = await askConfirm({ title: `"${c}" is in use`, message: `${n} transaction${n === 1 ? " uses" : "s use"} this category. Merge it into another category instead of deleting it.`, ok: "Merge…", icon: "U0001F500" });
+    if (go) {
+      _mergeMode = true;
+      _mergeSel.clear();
+      _mergeSel.add(c);
+      document.getElementById("mergeToggle").textContent = "Cancel";
+      renderCats();
+    }
+    return;
+  }
+  if (!await askConfirm({ title: `Delete "${c}"?`, message: "It will be removed from your category list.", ok: "Delete", danger: true, icon: "U0001F3F7️" })) return;
   _categories.splice(i, 1);
   saveCategories();
   renderCats();
@@ -4368,6 +4440,7 @@ function toggleMergeSel(i) {
 function renderMergePanel() {
   const panel = document.getElementById("mergePanel");
   if (!panel) return;
+  renderMergeSuggestions();
   panel.classList.toggle("hidden", !_mergeMode);
   if (!_mergeMode) return;
   const names = _categories.filter((c) => _mergeSel.has(c));
@@ -4392,6 +4465,9 @@ async function doMerge() {
     if (!target) return showToast("Enter a name for the merged category.");
     if (_categories.some((c) => c.toLowerCase() === target.toLowerCase() && !names.includes(c))) return showToast("That name already exists. Tick it too, or choose another name.");
   } else target = choice;
+  return performMerge(names, target);
+}
+async function performMerge(names, target) {
   const others = names.filter((c) => c !== target);
   const moving = _store.expenses.filter((e) => !e.deleted && names.includes(e.category) && e.category !== target).length;
   const ok = await askConfirm({
@@ -4420,6 +4496,103 @@ async function doMerge() {
   saveCategories();
   renderCats();
   showToast(`Merged into ${target}`);
+}
+const CONCEPTS = [
+  ["donation", /donat|merit|communit|charit|temple|church|zakat/i],
+  ["domestic", /domestic|maid|helper|nanny/i],
+  ["household", /household|supplies|cleaning|laundry/i],
+  ["transport", /transport|fuel|vehicle|petrol|diesel|taxi|\bbus\b|metro|parking|\bcar\b|auto/i],
+  ["utility", /util|electric|water|internet|phone|\bbills?\b|wifi/i],
+  ["health", /health|medic|pharm|doctor|clinic|hospital|dental/i],
+  ["food", /food|dining|restaurant|grocer|kitchen|meal|coffee|snack/i],
+  ["housing", /hous|rent|mortgage|\bhome\b/i],
+  ["clothing", /cloth|apparel|fashion|shoe/i],
+  ["entertainment", /entertain|movie|game|music|leisure|hobby/i],
+  ["education", /educat|school|tuition|course|book/i],
+  ["income", /salary|wage|payroll|income|bonus/i],
+  ["savings", /invest|saving/i],
+  ["travel", /travel|flight|hotel|trip|vacation/i],
+  ["personal", /personal|beauty|salon|grooming/i]
+];
+let _sugs = [];
+function conceptOf(name) {
+  const hit = CONCEPTS.find(([, r]) => r.test(name));
+  return hit ? hit[0] : "n:" + name.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/s$/, "");
+}
+function catUsage() {
+  const used = {};
+  _store.expenses.forEach((e) => {
+    if (!e.deleted) used[e.category] = (used[e.category] || 0) + 1;
+  });
+  return used;
+}
+function suggestMerges() {
+  const used = catUsage(), groups = {};
+  _categories.forEach((c) => {
+    const k = conceptOf(c);
+    (groups[k] = groups[k] || []).push(c);
+  });
+  return Object.values(groups).filter((g) => g.length > 1).map((g) => {
+    const req = g.find((c) => REQUIRED_CATEGORIES.includes(c));
+    const target = req || g.slice().sort((a, b) => (used[b] || 0) - (used[a] || 0))[0];
+    return { names: g, target, moving: g.reduce((a, c) => a + (c === target ? 0 : used[c] || 0), 0) };
+  });
+}
+function adoptOrphanCategories() {
+  const have = new Set(_categories);
+  const found = [];
+  _store.expenses.forEach((e) => {
+    if (!e.deleted && e.category && !have.has(e.category)) {
+      have.add(e.category);
+      found.push(e.category);
+    }
+  });
+  if (!found.length) return false;
+  const m = { ..._store.catMeta || {} };
+  found.forEach((c) => {
+    _categories.push(c);
+    m[c] = { icon: baseIcon(c), color: nextColor(m) };
+  });
+  _store.catMeta = m;
+  saveCategories();
+  return true;
+}
+function dismissedSugs() {
+  try {
+    return JSON.parse(localStorage.getItem("lc_merge_dismiss") || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+function renderMergeSuggestions() {
+  const box = document.getElementById("mergeSuggest");
+  if (!box) return;
+  const dis = dismissedSugs();
+  _sugs = _mergeMode ? [] : suggestMerges().filter((s) => !dis.includes(s.names.slice().sort().join("|")));
+  box.innerHTML = _sugs.length ? '<div class="cat-head"><p class="set-title">Suggested merges</p></div>' + _sugs.map((s, i) => `<div class="sug-card"><div class="sug-top"><div class="sug-chips">${s.names.map((c) => `<span class="sug-chip${c === s.target ? " t" : ""}">${catIcon(c)} ${esc(c)}</span>`).join("")}</div><button class="x-btn" type="button" aria-label="Dismiss" onclick="dismissSug(${i})">&times;</button></div><p class="tx-sub">Combine into <b>${esc(s.target)}</b>${s.moving ? ` · ${s.moving} transaction${s.moving === 1 ? "" : "s"} move` : ""}</p><div class="flex gap-2 mt-2"><button class="btn btn-primary flex-1" type="button" onclick="applySug(${i})">Merge</button><button class="btn btn-outline" type="button" onclick="reviewSug(${i})">Review</button></div></div>`).join("") : "";
+}
+function applySug(i) {
+  const s = _sugs[i];
+  if (s) performMerge(s.names, s.target);
+}
+function reviewSug(i) {
+  const s = _sugs[i];
+  if (!s) return;
+  _mergeMode = true;
+  _mergeSel.clear();
+  s.names.forEach((c) => _mergeSel.add(c));
+  document.getElementById("mergeToggle").textContent = "Cancel";
+  renderCats();
+  document.getElementById("mergeTarget").value = s.target;
+  renderMergePanel();
+}
+function dismissSug(i) {
+  const s = _sugs[i];
+  if (!s) return;
+  const dis = dismissedSugs();
+  dis.push(s.names.slice().sort().join("|"));
+  localStorage.setItem("lc_merge_dismiss", JSON.stringify(dis));
+  renderCats();
 }
 
 </script>
