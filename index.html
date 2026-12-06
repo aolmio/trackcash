@@ -2114,6 +2114,42 @@ p.field-label {
 body[data-screen=more] .fab {
   display: none;
 }
+.cat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 22px 6px 8px;
+}
+.cat-head .set-title {
+  margin: 0;
+}
+.cat-item.pick {
+  cursor: pointer;
+}
+.cat-item.pick input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.merge-panel {
+  position: sticky;
+  bottom: calc(-24px - var(--safe-b));
+  margin: 14px -22px calc(-24px - var(--safe-b));
+  padding: 16px 22px calc(20px + var(--safe-b));
+  background: var(--paper-solid);
+  border-top: 1px solid var(--rule);
+  box-shadow: 0 -12px 24px rgba(0, 0, 0, .06);
+  animation: rise .4s var(--ease) both;
+}
+.merge-panel .field-label {
+  margin-bottom: 7px;
+}
+@media (min-width: 960px) {
+  .merge-panel {
+    bottom: -24px;
+    margin-bottom: -24px;
+  }
+}
 
 </style>
 </head>
@@ -2412,8 +2448,15 @@ body[data-screen=more] .fab {
   </div>
   <p class="set-title">Quick add</p>
   <div id="catSuggest" class="cat-grid"></div>
-  <p class="set-title">Your categories</p>
+  <div class="cat-head"><p class="set-title">Your categories</p><button id="mergeToggle" class="link" type="button" onclick="toggleMerge()">Merge</button></div>
   <div id="catList" class="set-group"></div>
+  <div id="mergePanel" class="merge-panel hidden">
+    <p id="mergeHint" class="muted text-sm" style="margin:0 0 12px;"></p>
+    <label class="field-label">Merge into</label>
+    <select id="mergeTarget" class="field" onchange="renderMergePanel()"></select>
+    <input id="mergeNew" class="field hidden mt-2" placeholder="New category name" maxlength="40">
+    <button id="mergeBtn" class="btn btn-primary w-full mt-3" type="button" onclick="doMerge()">Merge categories</button>
+  </div>
 </div>
 
 <script>
@@ -3661,7 +3704,7 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
-const APP_VERSION = "2.3.0";
+const APP_VERSION = "2.4.0";
 let _updateReady = false;
 let _pendingHash = null;
 document.getElementById("appVersion").textContent = "v" + APP_VERSION;
@@ -3927,7 +3970,8 @@ function renderCats() {
   _store.expenses.forEach((e) => {
     if (!e.deleted) used[e.category] = (used[e.category] || 0) + 1;
   });
-  document.getElementById("catList").innerHTML = _categories.map((c, i) => `<div class="cat-item">${chip(c)}<div class="tx-main"><div class="tx-title">${esc(c)}</div><div class="tx-sub">${used[c] || 0} transactions</div></div><button class="link" onclick="editCat(${i})">Edit</button><button class="link danger" onclick="removeCat(${i})">Delete</button></div>`).join("");
+  document.getElementById("catList").innerHTML = _categories.map((c, i) => _mergeMode ? `<label class="cat-item pick"><input type="checkbox" ${_mergeSel.has(c) ? "checked" : ""} onchange="toggleMergeSel(${i})">${chip(c)}<div class="tx-main"><div class="tx-title">${esc(c)}</div><div class="tx-sub">${used[c] || 0} transactions</div></div></label>` : `<div class="cat-item">${chip(c)}<div class="tx-main"><div class="tx-title">${esc(c)}</div><div class="tx-sub">${used[c] || 0} transactions</div></div><button class="link" onclick="editCat(${i})">Edit</button><button class="link danger" onclick="removeCat(${i})">Delete</button></div>`).join("");
+  renderMergePanel();
   _catSuggest = SUGGESTED_CATEGORIES.filter((s) => !_categories.some((c) => c.toLowerCase() === s.toLowerCase()));
   document.getElementById("catSuggest").innerHTML = _catSuggest.length ? _catSuggest.map((s, i) => `<button type="button" class="cat-pill" onclick="quickAddCat(${i})"><span>${baseIcon(s)}</span>+ ${esc(s)}</button>`).join("") : '<span class="muted text-sm">All suggestions are added.</span>';
   document.getElementById("catIcons").innerHTML = CAT_EMOJI.map((e, i) => `<button type="button" class="emoji-btn${_catIcon === e ? " on" : ""}" onclick="pickCatIcon(${i})">${e}</button>`).join("");
@@ -3951,12 +3995,17 @@ function resetCatForm() {
   document.getElementById("catCancelBtn").classList.add("hidden");
 }
 function openCats() {
+  _mergeMode = false;
+  _mergeSel.clear();
+  document.getElementById("mergeToggle").textContent = "Merge";
   resetCatForm();
   renderCats();
   document.getElementById("catSheet").classList.add("open");
   document.getElementById("catScrim").classList.add("show");
 }
 function closeCats() {
+  _mergeMode = false;
+  _mergeSel.clear();
   document.getElementById("catSheet").classList.remove("open");
   document.getElementById("catScrim").classList.remove("show");
   renderCatPicker();
@@ -4302,6 +4351,76 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () 
   if (!localStorage.getItem("lc_theme")) setMode("system");
 });
 renderThemeUI();
+let _mergeMode = false;
+const _mergeSel = new Set();
+function toggleMerge() {
+  _mergeMode = !_mergeMode;
+  _mergeSel.clear();
+  document.getElementById("mergeToggle").textContent = _mergeMode ? "Cancel" : "Merge";
+  renderCats();
+}
+function toggleMergeSel(i) {
+  const c = _categories[i];
+  if (_mergeSel.has(c)) _mergeSel.delete(c);
+  else _mergeSel.add(c);
+  renderCats();
+}
+function renderMergePanel() {
+  const panel = document.getElementById("mergePanel");
+  if (!panel) return;
+  panel.classList.toggle("hidden", !_mergeMode);
+  if (!_mergeMode) return;
+  const names = _categories.filter((c) => _mergeSel.has(c));
+  const sel = document.getElementById("mergeTarget"), prev = sel.value;
+  sel.innerHTML = names.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("") + '<option value="__new">New category…</option>';
+  sel.value = names.includes(prev) || prev === "__new" ? prev : names[0] || "__new";
+  document.getElementById("mergeNew").classList.toggle("hidden", sel.value !== "__new");
+  const n = names.length;
+  const moving = _store.expenses.filter((e) => !e.deleted && names.includes(e.category)).length;
+  document.getElementById("mergeHint").textContent = n < 2 ? "Tick two or more categories to combine them into one." : `${moving} transaction${moving === 1 ? "" : "s"} across ${n} categories will be combined.`;
+  const btn = document.getElementById("mergeBtn");
+  btn.disabled = n < 2;
+  btn.textContent = n < 2 ? "Merge categories" : `Merge ${n} categories`;
+}
+async function doMerge() {
+  const names = _categories.filter((c) => _mergeSel.has(c));
+  if (names.length < 2) return showToast("Tick at least two categories.");
+  const choice = document.getElementById("mergeTarget").value;
+  let target;
+  if (choice === "__new") {
+    target = document.getElementById("mergeNew").value.trim();
+    if (!target) return showToast("Enter a name for the merged category.");
+    if (_categories.some((c) => c.toLowerCase() === target.toLowerCase() && !names.includes(c))) return showToast("That name already exists. Tick it too, or choose another name.");
+  } else target = choice;
+  const others = names.filter((c) => c !== target);
+  const moving = _store.expenses.filter((e) => !e.deleted && names.includes(e.category) && e.category !== target).length;
+  const ok = await askConfirm({
+    title: `Merge into "${target}"?`,
+    message: `${others.length || names.length} categor${(others.length || names.length) === 1 ? "y is" : "ies are"} combined and ${moving} transaction${moving === 1 ? "" : "s"} move${moving === 1 ? "s" : ""} to "${target}". This cannot be undone.`,
+    ok: "Merge",
+    icon: "U0001F500"
+  });
+  if (!ok) return;
+  const now = Date.now(), meta = { ..._store.catMeta || {} };
+  const keep = meta[target] || meta[names[0]] || { icon: baseIcon(target), color: nextColor(meta) };
+  _store.expenses = _store.expenses.map((e) => names.includes(e.category) && e.category !== target ? { ...e, category: target, updatedAt: now } : e);
+  const at = _categories.findIndex((c) => names.includes(c));
+  _categories = _categories.filter((c) => !names.includes(c));
+  _categories.splice(Math.min(at, _categories.length), 0, target);
+  names.forEach((c) => {
+    if (c !== target) delete meta[c];
+  });
+  meta[target] = keep;
+  _store.catMeta = meta;
+  if (_filters.cat && names.includes(_filters.cat)) _filters.cat = target;
+  _mergeMode = false;
+  _mergeSel.clear();
+  document.getElementById("mergeToggle").textContent = "Merge";
+  document.getElementById("mergeNew").value = "";
+  saveCategories();
+  renderCats();
+  showToast(`Merged into ${target}`);
+}
 
 </script>
 </body>
