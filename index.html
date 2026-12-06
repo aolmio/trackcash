@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>try{if(localStorage.getItem('lc_theme')?localStorage.getItem('lc_theme')==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')}catch(e){}</script>
+<script>try{if(localStorage.getItem('lc_theme')?localStorage.getItem('lc_theme')==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');var c=localStorage.getItem('lc_color');if(c)document.documentElement.setAttribute('data-theme',c)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1764,6 +1764,356 @@ button,
     scroll-behavior: auto !important;
   }
 }
+:root {
+  --accent:#101218;
+  --accent-ink:#FFFFFF;
+  --accent-rgb:16,18,24;
+  --glow:0 0 0 4px rgba(var(--accent-rgb),.16);
+}
+html.dark {
+  --accent:#F2F3F7;
+  --accent-ink:#0B0C10;
+  --accent-rgb:242,243,247;
+  --glow:0 0 0 4px rgba(var(--accent-rgb),.22);
+}
+html[data-theme=emerald] {
+  --accent:#0F9D58;
+  --accent-ink:#FFFFFF;
+  --accent-rgb:15,157,88;
+}
+html.dark[data-theme=emerald] {
+  --accent:#3DD68C;
+  --accent-ink:#04140E;
+  --accent-rgb:61,214,140;
+}
+html[data-theme=ocean] {
+  --accent:#2563EB;
+  --accent-ink:#FFFFFF;
+  --accent-rgb:37,99,235;
+}
+html.dark[data-theme=ocean] {
+  --accent:#60A5FA;
+  --accent-ink:#06122B;
+  --accent-rgb:96,165,250;
+}
+html[data-theme=violet] {
+  --accent:#7C3AED;
+  --accent-ink:#FFFFFF;
+  --accent-rgb:124,58,237;
+}
+html.dark[data-theme=violet] {
+  --accent:#A78BFA;
+  --accent-ink:#12072B;
+  --accent-rgb:167,139,250;
+}
+html[data-theme=rose] {
+  --accent:#E11D48;
+  --accent-ink:#FFFFFF;
+  --accent-rgb:225,29,72;
+}
+html.dark[data-theme=rose] {
+  --accent:#FB7185;
+  --accent-ink:#2B040C;
+  --accent-rgb:251,113,133;
+}
+html[data-theme=sunset] {
+  --accent:#D97706;
+  --accent-ink:#FFFFFF;
+  --accent-rgb:217,119,6;
+}
+html.dark[data-theme=sunset] {
+  --accent:#FBBF24;
+  --accent-ink:#261500;
+  --accent-rgb:251,191,36;
+}
+html[data-theme=sand] {
+  --accent:#B45309;
+  --accent-ink:#FFFFFF;
+  --accent-rgb:180,83,9;
+}
+html.dark[data-theme=sand] {
+  --accent:#F59E0B;
+  --accent-ink:#261500;
+  --accent-rgb:245,158,11;
+}
+html[data-theme=midnight] {
+  --accent:#2563EB;
+  --accent-ink:#FFFFFF;
+  --accent-rgb:37,99,235;
+}
+html.dark[data-theme=midnight] {
+  --accent:#60A5FA;
+  --accent-ink:#06122B;
+  --accent-rgb:96,165,250;
+}
+html[data-theme=sand] {
+  --paper:#F6F1E7;
+  --paper-solid:#FFFCF6;
+  --paper-2:#ECE4D5;
+  --rule:#E6DDCB;
+  --rule-strong:#D6CAB1;
+  --ink:#2A2118;
+  --ink-soft:#6B5D4A;
+  --ink-faint:#A09378;
+}
+html.dark[data-theme=sand] {
+  --paper:#15110C;
+  --paper-solid:#1E1913;
+  --paper-2:#2B241B;
+  --rule:#2E271D;
+  --rule-strong:#3F3627;
+  --ink:#F5EEDF;
+  --ink-soft:#BDB19B;
+  --ink-faint:#7E7461;
+}
+html[data-theme=midnight] {
+  --paper:#EDF1F8;
+  --paper-solid:#FFFFFF;
+  --paper-2:#E1E8F3;
+  --rule:#DAE2EF;
+  --rule-strong:#C3CFE2;
+  --ink:#0A1226;
+  --ink-soft:#4A5878;
+  --ink-faint:#8693B0;
+}
+html.dark[data-theme=midnight] {
+  --paper:#050914;
+  --paper-solid:#0C1426;
+  --paper-2:#15203A;
+  --rule:#1A2641;
+  --rule-strong:#273659;
+  --ink:#EAF0FF;
+  --ink-soft:#9DAACC;
+  --ink-faint:#63719A;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 6px 16px rgba(var(--accent-rgb), .22);
+}
+.btn-primary:active {
+  box-shadow: 0 2px 6px rgba(var(--accent-rgb), .22);
+}
+.chips button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.cat-pill.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.fab {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 10px 28px rgba(var(--accent-rgb), .32);
+}
+.tabbar button.active,
+.side-nav button.active {
+  color: var(--accent);
+}
+.tabbar button.active::before {
+  background: var(--accent);
+}
+.side-nav button.active {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.type-toggle button.active {
+  color: var(--ink);
+}
+.field:focus,
+select.field:focus,
+.range-select:focus-visible,
+.set-row select:focus-visible {
+  border-color: var(--accent);
+  box-shadow: var(--glow);
+}
+:focus-visible {
+  box-shadow: 0 0 0 2px var(--paper-solid), 0 0 0 4px var(--accent);
+}
+input[type=checkbox] {
+  accent-color: var(--accent);
+}
+.emoji-btn.on {
+  border-color: var(--accent);
+}
+.swatch.on {
+  box-shadow: 0 0 0 2.5px var(--accent);
+}
+.seg {
+  display: flex;
+  background: var(--paper-2);
+  border-radius: var(--radius);
+  padding: 4px;
+  gap: 2px;
+}
+.seg button {
+  flex: 1;
+  border: none;
+  background: none;
+  padding: 10px 6px;
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: 11px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.seg button.on {
+  background: var(--paper-solid);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px 10px;
+}
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.theme-prev {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 54px;
+  border-radius: 14px;
+  border: 1px solid var(--rule-strong);
+  overflow: hidden;
+  transition: box-shadow .25s var(--ease), transform .25s var(--ease);
+}
+.theme-prev i {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 9px;
+  height: 20px;
+  border-radius: 7px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+}
+.theme-prev b {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  width: 24px;
+  height: 8px;
+  border-radius: 99px;
+}
+.theme-card.on .theme-prev {
+  box-shadow: 0 0 0 2.5px var(--paper-solid), 0 0 0 4.5px var(--accent);
+}
+.theme-card.on {
+  color: var(--ink);
+}
+.theme-card:active .theme-prev {
+  transform: scale(.94);
+}
+.dlg-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 8, 12, .5);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  z-index: 390;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s var(--ease);
+}
+.dlg-scrim.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.dlg {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 400;
+  color: var(--ink);
+  width: min(340px, calc(100vw - 40px));
+  background: var(--paper-solid);
+  border-radius: 28px;
+  padding: 26px 20px 18px;
+  text-align: center;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .35);
+  transform: translate(-50%, -44%) scale(.92);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .45s var(--ease), opacity .25s var(--ease);
+}
+.dlg.open {
+  transform: translate(-50%, -50%);
+  opacity: 1;
+  pointer-events: auto;
+}
+.dlg-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  background: var(--paper-2);
+}
+.dlg.dlg-danger .dlg-icon {
+  background: color-mix(in srgb, var(--rust) 14%, transparent);
+}
+.dlg h4 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.dlg p {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.dlg-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.btn-danger {
+  background: var(--rust);
+  color: #fff;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--rust) 35%, transparent);
+}
+.btn-danger:hover {
+  opacity: .9;
+}
+.pager {
+  margin-bottom: 8px;
+}
+@media (max-width: 959px) {
+  .content {
+    padding-bottom: calc(176px + var(--safe-b));
+  }
+}
+p.field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 8px;
+}
+body[data-screen=more] .fab {
+  display: none;
+}
 
 </style>
 </head>
@@ -1947,12 +2297,21 @@ button,
           <div class="set-row"><span>Signed in as</span><button id="accountBtn" class="link hidden" onclick="signOut()"></button></div>
           <button class="set-row danger" onclick="signOut()">Sign out of this device</button>
         </div>
+        <p class="set-title" style="margin-top:4px;">Appearance</p>
+        <div class="set-group">
+          <div class="set-pad"><div class="seg" id="modeSeg">
+            <button data-m="system" onclick="setMode('system')">System</button>
+            <button data-m="light" onclick="setMode('light')">Light</button>
+            <button data-m="dark" onclick="setMode('dark')">Dark</button>
+          </div></div>
+          <div class="set-pad"><p class="field-label">Theme</p><div id="themeGrid" class="theme-grid"></div></div>
+        </div>
         <p class="set-title">Display</p>
         <div class="set-group">
           <div class="set-row"><span>Currency</span>
             <select id="globalCurrencySelect" onchange="handleGlobalCurrencyChange()"><option value="USD">USD</option><option value="MMK">MMK</option><option value="THB">THB</option><option value="CNY">CNY</option></select>
           </div>
-          <div class="set-row"><span>Appearance</span><button id="themeToggleBtn" class="link" onclick="toggleTheme()"></button></div>
+          <button id="themeToggleBtn" class="hidden" onclick="toggleTheme()"></button>
           <button id="installBtn" class="set-row hidden" onclick="installApp()">Install app on this device</button>
         </div>
         <p class="set-title">Exchange rates</p>
@@ -2026,6 +2385,16 @@ button,
   </form>
 </div>
 
+<div id="dlgScrim" class="dlg-scrim" onclick="dlgResolve(false)"></div>
+<div id="dlg" class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitle" aria-describedby="dlgMsg">
+  <div class="dlg-icon" id="dlgIcon"></div>
+  <h4 id="dlgTitle"></h4>
+  <p id="dlgMsg"></p>
+  <div class="dlg-actions">
+    <button id="dlgCancel" class="btn btn-outline" type="button" onclick="dlgResolve(false)">Cancel</button>
+    <button id="dlgOk" class="btn btn-primary" type="button" onclick="dlgResolve(true)">Confirm</button>
+  </div>
+</div>
 <div id="catScrim" class="sheet-scrim" onclick="closeCats()"></div>
 <div id="catSheet" class="sheet">
   <div class="sheet-h"><h4>Categories</h4><button class="x-btn" onclick="closeCats()" aria-label="Close">&times;</button></div>
@@ -2509,7 +2878,7 @@ function renderAccount(user) {
   btn.classList.remove("hidden");
 }
 async function signOut() {
-  if (!confirm("Sign out of this device? Your data stays safe in Google Drive.")) return;
+  if (!await askConfirm({ title: "Sign out?", message: "Your data stays safe in Google Drive. You can sign back in any time.", ok: "Sign out", icon: "👋" })) return;
   await syncNow();
   const sid = localStorage.getItem("lc_sid");
   try {
@@ -2790,6 +3159,7 @@ function resetTimelineZoom() {
   if (lineChartInstance && typeof lineChartInstance.resetZoom === "function") lineChartInstance.resetZoom();
 }
 function renderCharts() {
+  if (typeof Chart === "undefined") return;
   if (document.getElementById("chartsSectorBody").classList.contains("collapsed")) return;
   const isDark = document.documentElement.classList.contains("dark");
   const textColor = isDark ? "#A4AFC5" : "#4A5469";
@@ -3123,9 +3493,10 @@ function evaluateBulkActionToolbarState() {
     btn.classList.add("hidden");
   }
 }
-function handleBulkDelete() {
+async function handleBulkDelete() {
   const ids = Array.from(document.querySelectorAll(".row-checkbox:checked")).map((cb) => cb.getAttribute("data-id"));
-  if (!ids.length || !confirm(`Permanently delete ${ids.length} transaction(s)?`)) return;
+  if (!ids.length) return;
+  if (!await askConfirm({ title: `Delete ${ids.length} transaction${ids.length === 1 ? "" : "s"}?`, message: "This cannot be undone.", ok: "Delete", danger: true, icon: "🗑️" })) return;
   removeExpenses(ids);
   showToast(`Deleted ${ids.length} records`);
 }
@@ -3177,8 +3548,8 @@ function resetForm() {
   document.getElementById("cancelEditBtn").classList.add("hidden");
   setFormType("expense");
 }
-function deleteItem(id) {
-  if (!confirm("Permanently delete this entry?")) return;
+async function deleteItem(id) {
+  if (!await askConfirm({ title: "Delete this transaction?", message: "This cannot be undone.", ok: "Delete", danger: true, icon: "🗑️" })) return;
   removeExpenses([id]);
   showToast("Deleted");
 }
@@ -3243,7 +3614,7 @@ async function importData(event) {
 function setThemeColor() {
   const dark = document.documentElement.classList.contains("dark");
   const m = document.getElementById("themeColorMeta");
-  if (m) m.setAttribute("content", dark ? "#0B0C10" : "#F5F6F8");
+  if (m) m.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--paper").trim() || (dark ? "#0B0C10" : "#F5F6F8"));
 }
 new MutationObserver(setThemeColor).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 setThemeColor();
@@ -3290,7 +3661,7 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
-const APP_VERSION = "2.2.0";
+const APP_VERSION = "2.3.0";
 let _updateReady = false;
 let _pendingHash = null;
 document.getElementById("appVersion").textContent = "v" + APP_VERSION;
@@ -3449,6 +3820,7 @@ function renderOverviewExtras() {
   document.getElementById("recentList").innerHTML = recent.length ? recent.map((e) => txRow(e, false)).join("") : '<div class="empty">Tap + to add your first transaction.</div>';
 }
 function showScreen(n) {
+  document.body.dataset.screen = n;
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === "screen-" + n));
   document.querySelectorAll("[data-nav]").forEach((b) => b.classList.toggle("active", b.dataset.nav === n));
   document.getElementById("periodBar").classList.toggle("hidden", n === "more");
@@ -3483,9 +3855,10 @@ function openAdd() {
   openFormSheet();
   setTimeout(() => document.getElementById("expAmount").focus(), 320);
 }
-function deleteEditing() {
+async function deleteEditing() {
   const id = document.getElementById("editId").value;
-  if (!id || !confirm("Permanently delete this entry?")) return;
+  if (!id) return;
+  if (!await askConfirm({ title: "Delete this transaction?", message: "This cannot be undone.", ok: "Delete", danger: true, icon: "🗑️" })) return;
   removeExpenses([id]);
   resetForm();
   closeFormSheet();
@@ -3634,11 +4007,11 @@ function quickAddCat(i) {
   renderCats();
   showToast(name + " added");
 }
-function removeCat(i) {
+async function removeCat(i) {
   if (_categories.length <= 1) return showToast("Keep at least one category.");
   const c = _categories[i];
   const n = _store.expenses.filter((e) => !e.deleted && e.category === c).length;
-  if (!confirm(n ? `Delete "${c}"? Its ${n} transaction(s) keep the name but it leaves the list.` : `Delete "${c}"?`)) return;
+  if (!await askConfirm({ title: `Delete "${c}"?`, message: n ? `${n} transaction${n === 1 ? " keeps" : "s keep"} this name, but it is removed from your category list.` : "It will be removed from your category list.", ok: "Delete", danger: true, icon: "🏷️" })) return;
   _categories.splice(i, 1);
   saveCategories();
   renderCats();
@@ -3854,6 +4227,81 @@ function renderTrend() {
   });
 }
 new MutationObserver(() => renderTrend()).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+let _dlgResolve = null;
+function askConfirm({ title, message, ok = "Confirm", danger = false, icon = "❓" }) {
+  return new Promise((res) => {
+    if (_dlgResolve) _dlgResolve(false);
+    _dlgResolve = res;
+    document.getElementById("dlgIcon").textContent = icon;
+    document.getElementById("dlgTitle").textContent = title;
+    document.getElementById("dlgMsg").textContent = message || "";
+    const okBtn = document.getElementById("dlgOk");
+    okBtn.textContent = ok;
+    okBtn.className = "btn " + (danger ? "btn-danger" : "btn-primary");
+    document.getElementById("dlg").classList.toggle("dlg-danger", danger);
+    document.getElementById("dlg").classList.add("open");
+    document.getElementById("dlgScrim").classList.add("show");
+    setTimeout(() => document.getElementById(danger ? "dlgCancel" : "dlgOk").focus(), 80);
+  });
+}
+function dlgResolve(v) {
+  document.getElementById("dlg").classList.remove("open");
+  document.getElementById("dlgScrim").classList.remove("show");
+  const r = _dlgResolve;
+  _dlgResolve = null;
+  if (r) r(v);
+}
+document.addEventListener("keydown", (e) => {
+  if (!_dlgResolve) return;
+  if (e.key === "Escape") {
+    e.stopImmediatePropagation();
+    dlgResolve(false);
+  } else if (e.key === "Tab") {
+    const a = document.getElementById("dlgCancel"), b = document.getElementById("dlgOk");
+    e.preventDefault();
+    (document.activeElement === a ? b : a).focus();
+  }
+}, true);
+const THEMES = [
+  { id: "classic", name: "Classic", a: "#101218", bg: "#F5F6F8", c: "#FFFFFF" },
+  { id: "emerald", name: "Emerald", a: "#0F9D58", bg: "#F5F6F8", c: "#FFFFFF" },
+  { id: "ocean", name: "Ocean", a: "#2563EB", bg: "#F5F6F8", c: "#FFFFFF" },
+  { id: "violet", name: "Violet", a: "#7C3AED", bg: "#F5F6F8", c: "#FFFFFF" },
+  { id: "rose", name: "Rose", a: "#E11D48", bg: "#F5F6F8", c: "#FFFFFF" },
+  { id: "sunset", name: "Sunset", a: "#D97706", bg: "#F5F6F8", c: "#FFFFFF" },
+  { id: "sand", name: "Sand", a: "#B45309", bg: "#F6F1E7", c: "#FFFCF6" },
+  { id: "midnight", name: "Midnight", a: "#60A5FA", bg: "#050914", c: "#0C1426" }
+];
+function renderThemeUI() {
+  const cur = localStorage.getItem("lc_color") || "classic", mode = localStorage.getItem("lc_theme") || "system";
+  document.querySelectorAll("#modeSeg button").forEach((b) => b.classList.toggle("on", b.dataset.m === mode));
+  document.getElementById("themeGrid").innerHTML = THEMES.map((t) => `<button type="button" class="theme-card${t.id === cur ? " on" : ""}" onclick="setTheme('${t.id}')" aria-label="${t.name} theme"><span class="theme-prev" style="background:${t.bg}"><i style="background:${t.c}"></i><b style="background:${t.a}"></b></span>${t.name}</button>`).join("");
+}
+function setTheme(id) {
+  if (id === "classic") {
+    localStorage.removeItem("lc_color");
+    document.documentElement.removeAttribute("data-theme");
+  } else {
+    localStorage.setItem("lc_color", id);
+    document.documentElement.setAttribute("data-theme", id);
+  }
+  setThemeColor();
+  renderThemeUI();
+}
+function setMode(m) {
+  if (m === "system") localStorage.removeItem("lc_theme");
+  else localStorage.setItem("lc_theme", m);
+  const dark = m === "dark" || m === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.classList.toggle("dark", dark);
+  document.getElementById("themeToggleBtn").textContent = dark ? "Light" : "Dark";
+  setThemeColor();
+  renderThemeUI();
+  refreshAllViews();
+}
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  if (!localStorage.getItem("lc_theme")) setMode("system");
+});
+renderThemeUI();
 
 </script>
 </body>
