@@ -17,7 +17,7 @@
 <script>try{if(localStorage.getItem('lc_theme')?localStorage.getItem('lc_theme')==='dark':matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');var c=localStorage.getItem('lc_color');if(c)document.documentElement.setAttribute('data-theme',c)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
@@ -42,9 +42,9 @@
   --heat-5:#0B7A4B;
   --radius:14px;
   --radius-lg:20px;
-  --serif:"Manrope",system-ui,sans-serif;
-  --sans:"Manrope",system-ui,sans-serif;
-  --mono:"Manrope",system-ui,sans-serif;
+  --serif:"Manrope","Noto Sans Myanmar","Myanmar Text","Padauk",system-ui,sans-serif;
+  --sans:"Manrope","Noto Sans Myanmar","Myanmar Text","Padauk",system-ui,sans-serif;
+  --mono:"Manrope","Noto Sans Myanmar","Myanmar Text","Padauk",system-ui,sans-serif;
   --shadow:0 1px 2px rgba(16,18,24,.04);
   --safe-t:env(safe-area-inset-top,0px);
   --safe-b:env(safe-area-inset-bottom,0px);
@@ -2203,6 +2203,47 @@ body[data-screen=more] .fab {
 #mergeSuggest {
   margin-bottom: 6px;
 }
+.gold-hint {
+  margin: 8px 2px 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.gold-hint:empty {
+  display: none;
+}
+.gold-preview {
+  margin: 10px 2px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  min-height: 20px;
+}
+#goldScrim {
+  z-index: 110;
+}
+#goldSheet {
+  z-index: 120;
+}
+body.gold-mode .hero-figure {
+  font-size: clamp(24px, 7vw, 38px);
+  line-height: 1.15;
+}
+body.gold-mode .stat-figure {
+  white-space: normal;
+  font-size: clamp(11px, 3vw, 14px);
+  line-height: 1.3;
+}
+body.gold-mode .rep-val {
+  font-size: 14px;
+  text-align: right;
+}
+.gold-row-sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-faint);
+}
 
 </style>
 </head>
@@ -2354,6 +2395,11 @@ body[data-screen=more] .fab {
           <div id="reportRows"></div>
           <div id="reportTiles" class="tiles four"></div>
         </div>
+        <div class="card" id="goldCard" style="margin-bottom:16px;">
+          <div class="card-h"><h3>Gold price &amp; inflation</h3><button class="link" onclick="openGold()">Edit prices</button></div>
+          <div id="goldSummary"></div>
+          <div class="chart-box hidden" id="goldChartBox"><canvas id="goldChart"></canvas></div>
+        </div>
         <div class="grid even" style="margin-bottom:16px;">
           <div class="card"><div class="card-h"><h3>Biggest changes</h3></div><div id="reportMovers"></div></div>
           <div class="card"><div class="card-h"><h3>Last 6 months</h3></div><div class="chart-box"><canvas id="trendChart"></canvas></div></div>
@@ -2398,7 +2444,7 @@ body[data-screen=more] .fab {
         <p class="set-title">Display</p>
         <div class="set-group">
           <div class="set-row"><span>Currency</span>
-            <select id="globalCurrencySelect" onchange="handleGlobalCurrencyChange()"><option value="USD">USD</option><option value="MMK">MMK</option><option value="THB">THB</option><option value="CNY">CNY</option></select>
+            <select id="globalCurrencySelect" onchange="handleGlobalCurrencyChange()"><option value="USD">USD</option><option value="MMK">MMK</option><option value="THB">THB</option><option value="CNY">CNY</option><option value="GOLD">Gold (ကျပ် ပဲ ရွေး)</option></select>
           </div>
           <button id="themeToggleBtn" class="hidden" onclick="toggleTheme()"></button>
           <button id="installBtn" class="set-row hidden" onclick="installApp()">Install app on this device</button>
@@ -2414,6 +2460,10 @@ body[data-screen=more] .fab {
             <p id="derivedRateDisplay" class="muted text-sm"></p>
             <div class="flex gap-3 mt-3"><button class="btn btn-outline flex-1" onclick="resetFxRates()">Reset</button><button class="btn btn-primary flex-1" onclick="applyFxRates()">Apply</button></div>
           </div>
+        </div>
+        <p class="set-title">Gold price</p>
+        <div class="set-group">
+          <button class="set-row" onclick="openGold()">Monthly gold price<span class="v" id="goldRowVal">Not set</span></button>
         </div>
         <p class="set-title">Data</p>
         <div class="set-group">
@@ -2458,6 +2508,7 @@ body[data-screen=more] .fab {
         <input type="number" step="0.01" id="expAmount" required class="field mono field-amount" placeholder="0.00" inputmode="decimal">
         <select id="expCurrency" required class="field field-currency"><option value="USD">USD</option><option value="MMK">MMK</option><option value="THB">THB</option><option value="CNY">CNY</option></select>
       </div>
+      <p id="goldHint" class="gold-hint"></p>
     </div>
     <div>
       <div class="flex items-center justify-between mb-2"><label class="field-label" style="margin:0;">Category</label><button type="button" class="link" onclick="openCats()">Manage</button></div>
@@ -2474,6 +2525,21 @@ body[data-screen=more] .fab {
   </form>
 </div>
 
+<div id="goldScrim" class="sheet-scrim" onclick="closeGold()"></div>
+<div id="goldSheet" class="sheet">
+  <div class="sheet-h"><h4>Gold price</h4><button class="x-btn" onclick="closeGold()" aria-label="Close">&times;</button></div>
+  <p class="muted text-sm" style="margin:0 0 16px;line-height:1.55;">Enter the price of 1 ကျပ်သား in MMK for each month. Every amount can then be measured in gold, so inflation cannot hide the real cost. 1 ကျပ်သား = 16 ပဲ = 128 ရွေး.</p>
+  <div class="flex gap-2">
+    <div class="grow"><label class="field-label">Month</label><input type="month" id="goldMonth" class="field" onchange="goldPrefill()"></div>
+    <div class="grow"><label class="field-label">Price (MMK)</label><input type="number" id="goldPrice" class="field" inputmode="numeric" placeholder="1000000" oninput="renderGoldPreview()"></div>
+  </div>
+  <p id="goldPreview" class="gold-preview"></p>
+  <button class="btn btn-primary w-full" type="button" onclick="saveGold()">Save price</button>
+  <div class="cat-head"><p class="set-title">Saved prices</p></div>
+  <div id="goldList" class="set-group"></div>
+  <p class="muted text-xs" style="margin:8px 6px 0;line-height:1.5;">Months without a price use the latest earlier price.</p>
+  <button class="btn btn-outline w-full mt-3" type="button" onclick="useGoldDisplay()">Show all amounts in gold</button>
+</div>
 <div id="dlgScrim" class="dlg-scrim" onclick="dlgResolve(false)"></div>
 <div id="dlg" class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitle" aria-describedby="dlgMsg">
   <div class="dlg-icon" id="dlgIcon"></div>
@@ -2651,15 +2717,28 @@ function convertCurrency(amt, fromCurrency, toCurrency) {
   return amountInUSD * (_fxRates[t] || 1);
 }
 function formatCurrencyDisplay(amt, currencyCode) {
+  if (currencyCode === "GOLD") return formatGold(amt);
   const symbols = { USD: "$", MMK: "Ks ", THB: "฿", CNY: "¥" };
   const symbol = symbols[currencyCode] || "$";
   const decimals = currencyCode === "MMK" ? 0 : 2;
   return `${symbol}${new Intl.NumberFormat("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(amt)}`;
 }
 function handleGlobalCurrencyChange() {
-  _globalDisplayCurrency = document.getElementById("globalCurrencySelect").value;
-  document.getElementById("thGlobalAmountLabel").innerText = `Converted (${_globalDisplayCurrency})`;
-  document.getElementById("chartSecondaryUnitLabel").innerText = _globalDisplayCurrency;
+  const sel = document.getElementById("globalCurrencySelect");
+  const v = sel.value;
+  if (v === "GOLD" && !hasGold()) {
+    sel.value = _globalDisplayCurrency;
+    showToast("Add a gold price first.");
+    openGold();
+    return;
+  }
+  _globalDisplayCurrency = v;
+  localStorage.setItem("lc_display_cur", v);
+  document.body.classList.toggle("gold-mode", v === "GOLD");
+  document.getElementById("thGlobalAmountLabel").innerText = `Converted (${v})`;
+  document.getElementById("chartSecondaryUnitLabel").innerText = v === "GOLD" ? "ကျပ်သား" : v;
+  document.getElementById("fltMin").placeholder = v === "GOLD" ? "Min ကျပ်" : "Min";
+  document.getElementById("fltMax").placeholder = v === "GOLD" ? "Max ကျပ်" : "Max";
   refreshAllViews();
 }
 function refreshAllViews() {
@@ -2823,7 +2902,7 @@ function uuid() {
   });
 }
 function emptyStore(seedLegacy) {
-  const st = { v: 1, expenses: [], categories: [..._categories], categoriesAt: 0, catMeta: {}, fx: null, fxAt: 0 };
+  const st = { v: 1, expenses: [], categories: [..._categories], categoriesAt: 0, catMeta: {}, fx: null, fxAt: 0, gold: {} };
   if (seedLegacy) {
     try {
       const c = JSON.parse(localStorage.getItem("lc_categories"));
@@ -2859,6 +2938,7 @@ function normalizeStore(raw) {
     st.fx = { MMK: Number(raw.fx.MMK), THB: Number(raw.fx.THB) };
     st.fxAt = Number(raw.fxAt) || 0;
   }
+  st.gold = raw.gold && typeof raw.gold === "object" ? raw.gold : {};
   return st;
 }
 function initStore() {
@@ -2878,7 +2958,7 @@ function persistCache() {
 }
 function serialize(st) {
   const expenses = [...st.expenses].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-  return JSON.stringify({ v: 1, expenses, categories: st.categories, categoriesAt: st.categoriesAt, catMeta: st.catMeta || {}, fx: st.fx, fxAt: st.fxAt });
+  return JSON.stringify({ v: 1, expenses, categories: st.categories, categoriesAt: st.categoriesAt, catMeta: st.catMeta || {}, fx: st.fx, fxAt: st.fxAt, gold: sortedGold(st.gold) });
 }
 function rebuildData() {
   _data = _store.expenses.filter((e) => !e.deleted).sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.updatedAt - a.updatedAt);
@@ -2893,7 +2973,7 @@ function mergeStores(a, b) {
   const expenses = [...byId.values()].filter((e) => !(e.deleted && e.updatedAt < cutoff));
   const cat = (b.categoriesAt || 0) > (a.categoriesAt || 0) ? b : a;
   const fx = (b.fxAt || 0) > (a.fxAt || 0) ? b : a;
-  return { v: 1, expenses, categories: cat.categories, categoriesAt: cat.categoriesAt || 0, catMeta: cat.catMeta || {}, fx: fx.fx, fxAt: fx.fxAt || 0 };
+  return { v: 1, expenses, categories: cat.categories, categoriesAt: cat.categoriesAt || 0, catMeta: cat.catMeta || {}, fx: fx.fx, fxAt: fx.fxAt || 0, gold: mergeGold(a.gold, b.gold) };
 }
 function commit() {
   persistCache();
@@ -2924,6 +3004,7 @@ function applyStoreToUI() {
   if (!document.getElementById("fxSettingsDropdown").contains(document.activeElement)) loadFxRates();
   rebuildData();
   executeDataPipelineFilter();
+  renderGoldRow();
 }
 let _accessToken = null, _accessExp = 0, _syncTimer = null, _poller = null;
 function netError(msg) {
@@ -3181,7 +3262,7 @@ function isMobileLayout() {
 function buildDailySeries(dataset) {
   const dayIncome = {}, dayExpense = {};
   dataset.forEach((e) => {
-    const amt = convertCurrency(parseFloat(e.amount), e.currency || "USD", _globalDisplayCurrency);
+    const amt = valueIn(e);
     if ((e.type || "expense") === "income") dayIncome[e.date] = (dayIncome[e.date] || 0) + amt;
     else dayExpense[e.date] = (dayExpense[e.date] || 0) + amt;
   });
@@ -3226,7 +3307,7 @@ function renderSparklines(series) {
 function updateMetrics() {
   let inc = 0, exp = 0;
   _activeWorkspaceData.forEach((e) => {
-    const amt = convertCurrency(parseFloat(e.amount), e.currency || "USD", _globalDisplayCurrency);
+    const amt = valueIn(e);
     if ((e.type || "expense") === "income") inc += amt;
     else exp += amt;
   });
@@ -3322,15 +3403,15 @@ function renderCharts() {
         }
       },
       scales: {
-        x: { grid: { display: false }, ticks: { color: textColor, maxTicksLimit: 7, font: { family: "Manrope, system-ui, sans-serif", size: 11 } }, border: { color: gridColor } },
-        y: { grid: { color: gridColor, borderDash: [3, 3] }, ticks: { color: textColor, font: { family: "Manrope, system-ui, sans-serif", size: 10 }, callback: (v) => formatCurrencyDisplay(v, _globalDisplayCurrency) }, border: { display: false } }
+        x: { grid: { display: false }, ticks: { color: textColor, maxTicksLimit: 7, font: { family: "Manrope, Noto Sans Myanmar, Myanmar Text, system-ui, sans-serif", size: 11 } }, border: { color: gridColor } },
+        y: { grid: { color: gridColor, borderDash: [3, 3] }, ticks: { color: textColor, font: { family: "Manrope, Noto Sans Myanmar, Myanmar Text, system-ui, sans-serif", size: 10 }, callback: (v) => axisFmt(v) }, border: { display: false } }
       }
     }
   });
   const expOnly = _activeWorkspaceData.filter((e) => (e.type || "expense") === "expense");
   const catMap = {};
   expOnly.forEach((e) => {
-    const amt = convertCurrency(parseFloat(e.amount), e.currency || "USD", _globalDisplayCurrency);
+    const amt = valueIn(e);
     catMap[e.category] = (catMap[e.category] || 0) + amt;
   });
   if (pieChartInstance) pieChartInstance.destroy();
@@ -3345,7 +3426,7 @@ function renderCharts() {
         maintainAspectRatio: false,
         cutout: "68%",
         plugins: {
-          legend: { position: "bottom", labels: { color: textColor, boxWidth: 8, padding: 14, usePointStyle: true, font: { family: "Manrope, system-ui, sans-serif", size: 11 } } },
+          legend: { position: "bottom", labels: { color: textColor, boxWidth: 8, padding: 14, usePointStyle: true, font: { family: "Manrope, Noto Sans Myanmar, Myanmar Text, system-ui, sans-serif", size: 11 } } },
           tooltip: {
             backgroundColor: isDark ? "#121A2B" : "#FFFFFF",
             titleColor: isDark ? "#EEF2FA" : "#0D1322",
@@ -3373,7 +3454,7 @@ function renderCharts() {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { position: "bottom", labels: { color: textColor, boxWidth: 8, padding: 14, usePointStyle: true, font: { family: "Manrope, system-ui, sans-serif", size: 11 } } },
+        legend: { position: "bottom", labels: { color: textColor, boxWidth: 8, padding: 14, usePointStyle: true, font: { family: "Manrope, Noto Sans Myanmar, Myanmar Text, system-ui, sans-serif", size: 11 } } },
         tooltip: {
           backgroundColor: isDark ? "#121A2B" : "#FFFFFF",
           titleColor: isDark ? "#EEF2FA" : "#0D1322",
@@ -3385,8 +3466,8 @@ function renderCharts() {
         }
       },
       scales: {
-        x: { grid: { display: false }, ticks: { color: textColor, maxTicksLimit: 6, font: { family: "Manrope, system-ui, sans-serif", size: 10 } }, border: { color: gridColor } },
-        y: { grid: { color: gridColor, borderDash: [3, 3] }, ticks: { color: textColor, font: { family: "Manrope, system-ui, sans-serif", size: 10 }, callback: (v) => formatCurrencyDisplay(v, _globalDisplayCurrency) }, border: { display: false } }
+        x: { grid: { display: false }, ticks: { color: textColor, maxTicksLimit: 6, font: { family: "Manrope, Noto Sans Myanmar, Myanmar Text, system-ui, sans-serif", size: 10 } }, border: { color: gridColor } },
+        y: { grid: { color: gridColor, borderDash: [3, 3] }, ticks: { color: textColor, font: { family: "Manrope, Noto Sans Myanmar, Myanmar Text, system-ui, sans-serif", size: 10 }, callback: (v) => axisFmt(v) }, border: { display: false } }
       }
     }
   });
@@ -3420,7 +3501,7 @@ function detectSpendingSpikes(dataset) {
   }
   let totalConv = 0;
   const convItems = expOnly.map((e) => {
-    const a = convertCurrency(parseFloat(e.amount), e.currency || "USD", _globalDisplayCurrency);
+    const a = valueIn(e);
     totalConv += a;
     return { ...e, ca: a };
   });
@@ -3428,7 +3509,7 @@ function detectSpendingSpikes(dataset) {
   const spikes = convItems.filter((e) => e.ca > avg * 2.5);
   let incAmt = 0, expAmt = 0;
   dataset.forEach((e) => {
-    const c = convertCurrency(parseFloat(e.amount), e.currency || "USD", _globalDisplayCurrency);
+    const c = valueIn(e);
     if ((e.type || "expense") === "income") incAmt += c;
     else expAmt += c;
   });
@@ -3490,7 +3571,7 @@ function renderHeatmap() {
   const dayTotals = {};
   _data.forEach((e) => {
     if ((e.type || "expense") !== "expense") return;
-    const amt = convertCurrency(parseFloat(e.amount), e.currency || "USD", _globalDisplayCurrency);
+    const amt = valueIn(e);
     dayTotals[e.date] = (dayTotals[e.date] || 0) + amt;
   });
   if (isYearMode()) {
@@ -3764,7 +3845,7 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
-const APP_VERSION = "2.5.0";
+const APP_VERSION = "2.6.0";
 let _updateReady = false;
 let _pendingHash = null;
 document.getElementById("appVersion").textContent = "v" + APP_VERSION;
@@ -3859,8 +3940,8 @@ function signedMoney(n) {
 function txRow(e, selectable) {
   const income = (e.type || "expense") === "income";
   const raw = parseFloat(e.amount), src = e.currency || "USD";
-  const conv2 = convertCurrency(raw, src, _globalDisplayCurrency);
-  const sub = [e.description && e.description !== e.category ? esc(e.category) : "", src !== _globalDisplayCurrency ? formatCurrencyDisplay(raw, src) : ""].filter(Boolean).join(" · ");
+  const conv2 = valueIn(e);
+  const sub = [e.description && e.description !== e.category ? esc(e.category) : "", src !== _globalDisplayCurrency ? formatCurrencyDisplay(raw, src) : "", goldSub(e)].filter(Boolean).join(" · ");
   const sel = selectable ? `<label class="tx-sel" onclick="event.stopPropagation()"><input type="checkbox" data-id="${esc(e.id)}" onclick="handleRowCheckboxClick()" class="row-checkbox"></label>` : "";
   return `<div class="tx" onclick="prepEdit('${esc(e.id)}')">${sel}${chip(e.category)}<div class="tx-main"><div class="tx-title">${esc(e.description || e.category)}</div><div class="tx-sub">${sub || esc(e.date)}</div></div><div class="tx-amt ${income ? "credit" : ""}">${income ? "+" : "−"}${formatCurrencyDisplay(conv2, _globalDisplayCurrency)}</div></div>`;
 }
@@ -3895,7 +3976,7 @@ function renderLedgerTable(dataArray = _filteredData) {
     groups.get(e.date).push(e);
   });
   body.innerHTML = [...groups].map(([d, list]) => {
-    const net = list.reduce((a, e) => a + ((e.type || "expense") === "income" ? 1 : -1) * convertCurrency(parseFloat(e.amount), e.currency || "USD", _globalDisplayCurrency), 0);
+    const net = list.reduce((a, e) => a + ((e.type || "expense") === "income" ? 1 : -1) * valueIn(e), 0);
     return `<div class="day"><div class="day-h"><span>${dayLabel(d)}</span><span class="mono">${signedMoney(net)}</span></div><div class="card flush">${list.map((e) => txRow(e, true)).join("")}</div></div>`;
   }).join("");
   updatePaginationControls(total, start, end);
@@ -3906,7 +3987,7 @@ function renderOverviewExtras() {
   let inc = 0, exp = 0;
   const cats = {};
   data.forEach((e) => {
-    const v = convertCurrency(parseFloat(e.amount), e.currency || "USD", _globalDisplayCurrency);
+    const v = valueIn(e);
     if ((e.type || "expense") === "income") inc += v;
     else {
       exp += v;
@@ -3933,6 +4014,7 @@ function showScreen(n) {
     renderCharts();
     renderHeatmap();
     renderTrend();
+    renderGoldCard();
   });
   if (n === "tx") renderLedgerTable(_filteredData);
 }
@@ -3946,6 +4028,7 @@ function toggleSelectMode() {
   }
 }
 function openFormSheet() {
+  updateGoldHint();
   document.getElementById("formContainer").classList.add("open");
   document.getElementById("sheetScrim").classList.add("show");
 }
@@ -4139,8 +4222,8 @@ async function removeCat(i) {
 }
 const _filters = { type: "all", cat: "", sort: "new", min: "", max: "" };
 let trendChartInstance = null;
-const CHART_FONT = "Manrope, system-ui, sans-serif";
-const conv = (e) => convertCurrency(parseFloat(e.amount), e.currency || "USD", _globalDisplayCurrency);
+const CHART_FONT = "Manrope, Noto Sans Myanmar, Myanmar Text, system-ui, sans-serif";
+const conv = (e) => valueIn(e);
 const money = (n) => (n < 0 ? "−" : "") + formatCurrencyDisplay(Math.abs(n), _globalDisplayCurrency);
 const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 function populateFilterCats() {
@@ -4306,6 +4389,7 @@ function renderReports() {
   const fc = document.getElementById("flowCompare");
   fc.innerHTML = prev && prev.exp > 0 ? `${deltaPill(cur.exp, prev.exp, false)}<span>spending vs ${esc(label)}</span>` : "";
   renderTrend();
+  renderGoldCard();
 }
 function renderTrend() {
   const cv = document.getElementById("trendChart");
@@ -4347,7 +4431,10 @@ function renderTrend() {
     }
   });
 }
-new MutationObserver(() => renderTrend()).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+new MutationObserver(() => {
+  renderTrend();
+  renderGoldCard();
+}).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 let _dlgResolve = null;
 function askConfirm({ title, message, ok = "Confirm", danger = false, icon = "❓" }) {
   return new Promise((res) => {
@@ -4594,6 +4681,214 @@ function dismissSug(i) {
   localStorage.setItem("lc_merge_dismiss", JSON.stringify(dis));
   renderCats();
 }
+const GOLD_PE = 16, GOLD_YWE = 128;
+let goldChartInstance = null;
+function sortedGold(g) {
+  const o = {};
+  Object.keys(g || {}).sort().forEach((k) => {
+    o[k] = g[k];
+  });
+  return o;
+}
+function mergeGold(a, b) {
+  const out = { ...b || {} };
+  Object.keys(a || {}).forEach((k) => {
+    if (!out[k] || (a[k].t || 0) >= (out[k].t || 0)) out[k] = a[k];
+  });
+  return out;
+}
+function goldEntries() {
+  const g = _store && _store.gold || {};
+  return Object.keys(g).filter((k) => g[k] && g[k].p > 0).sort().map((k) => ({ k, p: g[k].p }));
+}
+function hasGold() {
+  return goldEntries().length > 0;
+}
+function goldPriceFor(ym) {
+  const es = goldEntries();
+  if (!es.length) return null;
+  let best = es[0];
+  es.forEach((x) => {
+    if (x.k <= ym) best = x;
+  });
+  return best.p;
+}
+function valueIn(e, cur = _globalDisplayCurrency) {
+  const raw = parseFloat(e.amount), src = e.currency || "USD";
+  if (cur === "GOLD") {
+    const p = goldPriceFor(String(e.date).slice(0, 7));
+    return p ? convertCurrency(raw, src, "MMK") / p : 0;
+  }
+  return convertCurrency(raw, src, cur);
+}
+function formatGold(v, compact) {
+  const neg = v < 0, sign = neg ? "−" : "";
+  v = Math.abs(v || 0);
+  if (compact) return sign + Math.round(v * 100) / 100 + " ကျပ်";
+  let ywe = Math.round(v * GOLD_YWE * 10) / 10;
+  let kyat = Math.floor(ywe / GOLD_YWE);
+  ywe -= kyat * GOLD_YWE;
+  let pe = Math.floor(ywe / 8);
+  ywe = Math.round((ywe - pe * 8) * 10) / 10;
+  if (ywe >= 8) {
+    ywe -= 8;
+    pe++;
+  }
+  if (pe >= GOLD_PE) {
+    pe -= GOLD_PE;
+    kyat++;
+  }
+  const parts = [];
+  if (kyat) parts.push(new Intl.NumberFormat("en-US").format(kyat) + " ကျပ်");
+  if (pe) parts.push(pe + " ပဲ");
+  if (ywe || !parts.length) parts.push(ywe + " ရွေး");
+  return sign + parts.join(" ");
+}
+function axisFmt(v) {
+  return _globalDisplayCurrency === "GOLD" ? formatGold(v, true) : formatCurrencyDisplay(v, _globalDisplayCurrency);
+}
+function goldSub(e) {
+  return hasGold() && _globalDisplayCurrency !== "GOLD" ? "≈ " + formatGold(valueIn(e, "GOLD")) : "";
+}
+function monthLabel(k) {
+  return (new Date(k + "-01T00:00:00")).toLocaleString("default", { month: "short", year: "numeric" });
+}
+function updateGoldHint() {
+  const el = document.getElementById("goldHint");
+  if (!el) return;
+  const amt = parseFloat(document.getElementById("expAmount").value);
+  const date = document.getElementById("expDate").value;
+  if (!hasGold() || isNaN(amt) || !date) {
+    el.textContent = "";
+    return;
+  }
+  const v = valueIn({ amount: amt, currency: document.getElementById("expCurrency").value, date }, "GOLD");
+  el.textContent = `≈ ${formatGold(v)} at the ${monthLabel(date.slice(0, 7))} gold price`;
+}
+["expAmount", "expCurrency", "expDate"].forEach((id) => {
+  const el = document.getElementById(id);
+  el.addEventListener("input", updateGoldHint);
+  el.addEventListener("change", updateGoldHint);
+});
+function renderGoldRow() {
+  const el = document.getElementById("goldRowVal");
+  if (!el) return;
+  const es = goldEntries();
+  el.textContent = es.length ? `Ks ${new Intl.NumberFormat("en-US").format(es[es.length - 1].p)} · ${monthLabel(es[es.length - 1].k)}` : "Not set";
+}
+function renderGoldPreview() {
+  const p = parseFloat(document.getElementById("goldPrice").value);
+  document.getElementById("goldPreview").innerHTML = p > 0 ? `Ks 500,000 = <b>${formatGold(5e5 / p)}</b><br>Ks 100,000 = <b>${formatGold(1e5 / p)}</b>` : "Enter a price to preview the conversion.";
+}
+function goldPrefill() {
+  const m = document.getElementById("goldMonth").value;
+  const g = (_store.gold || {})[m];
+  const input = document.getElementById("goldPrice");
+  input.value = g && g.p > 0 ? g.p : "";
+  const fallback = m ? goldPriceFor(m) : null;
+  input.placeholder = fallback ? String(fallback) : "1000000";
+  renderGoldPreview();
+}
+function renderGoldList() {
+  const es = goldEntries();
+  document.getElementById("goldList").innerHTML = es.length ? es.slice().reverse().map((x, i, arr) => {
+    const prev = arr[i + 1];
+    const ch = prev ? (x.p - prev.p) / prev.p * 100 : null;
+    return `<div class="cat-item"><div class="tx-main"><div class="tx-title">${monthLabel(x.k)}</div><div class="tx-sub">Ks ${new Intl.NumberFormat("en-US").format(x.p)}${ch === null ? "" : ` · ${ch >= 0 ? "+" : ""}${ch.toFixed(1)}% vs ${monthLabel(prev.k)}`}</div></div><button class="link" onclick="editGold('${x.k}')">Edit</button><button class="link danger" onclick="deleteGold('${x.k}')">Delete</button></div>`;
+  }).join("") : '<div class="empty">No prices yet. Add this month’s gold price above.</div>';
+}
+function openGold() {
+  const d = new Date();
+  document.getElementById("goldMonth").value = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+  goldPrefill();
+  renderGoldList();
+  document.getElementById("goldSheet").classList.add("open");
+  document.getElementById("goldScrim").classList.add("show");
+}
+function closeGold() {
+  document.getElementById("goldSheet").classList.remove("open");
+  document.getElementById("goldScrim").classList.remove("show");
+}
+function editGold(k) {
+  document.getElementById("goldMonth").value = k;
+  goldPrefill();
+  document.getElementById("goldSheet").scrollTo({ top: 0, behavior: "smooth" });
+  document.getElementById("goldPrice").focus();
+}
+function saveGold() {
+  const m = document.getElementById("goldMonth").value;
+  const p = parseFloat(document.getElementById("goldPrice").value);
+  if (!m) return showToast("Choose a month.");
+  if (!(p > 0)) return showToast("Enter the gold price in MMK.");
+  _store.gold = { ..._store.gold || {}, [m]: { p: Math.round(p), t: Date.now() } };
+  commit();
+  renderGoldList();
+  showToast(`Saved ${monthLabel(m)}`);
+}
+async function deleteGold(k) {
+  const ok = await askConfirm({ title: `Delete ${monthLabel(k)}?`, message: "That month will use the latest earlier gold price instead.", ok: "Delete", danger: true, icon: "U0001FA99" });
+  if (!ok) return;
+  _store.gold = { ..._store.gold || {}, [k]: { p: null, t: Date.now() } };
+  commit();
+  renderGoldList();
+  goldPrefill();
+}
+function useGoldDisplay() {
+  if (!hasGold()) return showToast("Add a gold price first.");
+  document.getElementById("globalCurrencySelect").value = "GOLD";
+  handleGlobalCurrencyChange();
+  closeGold();
+  showScreen("home");
+}
+function renderGoldCard() {
+  const sum = document.getElementById("goldSummary");
+  if (!sum) return;
+  const es = goldEntries(), box = document.getElementById("goldChartBox");
+  if (es.length < 2) {
+    sum.innerHTML = '<div class="empty">Add the gold price for at least two months to see how much your kyat is losing against gold.</div>';
+    box.classList.add("hidden");
+    if (goldChartInstance) {
+      goldChartInstance.destroy();
+      goldChartInstance = null;
+    }
+    return;
+  }
+  box.classList.remove("hidden");
+  const last = es[es.length - 1], prev = es[es.length - 2], first = es[Math.max(0, es.length - 12)];
+  const row = (a, b) => {
+    const rise = (b.p - a.p) / a.p * 100, power = (a.p / b.p - 1) * 100;
+    return `<div class="rep-row"><span class="rep-name">${monthLabel(a.k)} → ${monthLabel(b.k)}<br><span class="tx-sub">Gold ${rise >= 0 ? "+" : ""}${rise.toFixed(1)}%</span></span><span class="delta ${power < 0 ? "bad" : "good"}">${power < 0 ? "↓" : "↑"} ${Math.abs(power).toFixed(1)}% buying power</span></div>`;
+  };
+  sum.innerHTML = row(prev, last) + (first.k !== prev.k ? row(first, last) : "") + `<p class="tx-sub" style="margin:10px 0 14px;">Ks 100,000 bought <b>${formatGold(1e5 / prev.p)}</b> in ${monthLabel(prev.k)}, and <b>${formatGold(1e5 / last.p)}</b> in ${monthLabel(last.k)}.</p>`;
+  const cv = document.getElementById("goldChart");
+  if (typeof Chart === "undefined" || !document.getElementById("screen-insights").classList.contains("active")) return;
+  const view = es.slice(-12);
+  const dark = document.documentElement.classList.contains("dark");
+  const text = dark ? "#A3A9BA" : "#5A6072", grid = dark ? "#22252E" : "#E7E9EE";
+  if (goldChartInstance) goldChartInstance.destroy();
+  goldChartInstance = new Chart(cv.getContext("2d"), {
+    type: "line",
+    data: { labels: view.map((x) => monthLabel(x.k)), datasets: [{ label: "Gold price per ကျပ်သား", data: view.map((x) => x.p), borderColor: "#F5B83D", backgroundColor: "rgba(245,184,61,.16)", fill: true, tension: 0.35, pointRadius: 3, pointBackgroundColor: "#F5B83D", borderWidth: 2.5 }] },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 700, easing: "easeOutQuart" },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => "Ks " + new Intl.NumberFormat("en-US").format(c.parsed.y) + " per ကျပ်သား" } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: text, font: { family: CHART_FONT }, maxRotation: 0, autoSkipPadding: 12 } },
+        y: { grid: { color: grid }, border: { display: false }, ticks: { color: text, font: { family: CHART_FONT }, callback: (v) => new Intl.NumberFormat(void 0, { notation: "compact" }).format(v) } }
+      }
+    }
+  });
+}
+window.addEventListener("DOMContentLoaded", () => {
+  const c = localStorage.getItem("lc_display_cur");
+  if (c && c !== _globalDisplayCurrency && ["USD", "MMK", "THB", "CNY", "GOLD"].includes(c) && (c !== "GOLD" || hasGold())) {
+    document.getElementById("globalCurrencySelect").value = c;
+    handleGlobalCurrencyChange();
+  }
+  renderGoldRow();
+});
 
 </script>
 </body>
