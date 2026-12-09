@@ -2244,6 +2244,156 @@ body.gold-mode .rep-val {
   font-weight: 600;
   color: var(--ink-faint);
 }
+.valbar {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: -4px 0 16px;
+}
+body[data-screen=home] .valbar,
+body[data-screen=insights] .valbar {
+  display: flex;
+}
+.seg.seg-sm {
+  padding: 3px;
+  flex: 0 0 auto;
+}
+.seg-sm button {
+  flex: 0 0 auto;
+  padding: 7px 15px;
+  font-size: 13px;
+}
+.base-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-faint);
+}
+.base-pick input {
+  padding: 7px 12px;
+  font-size: 13px;
+  border-radius: 999px;
+  background: var(--paper-solid);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-weight: 700;
+}
+.val-note {
+  width: 100%;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+.val-note:empty {
+  display: none;
+}
+.callout {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border: 1px solid;
+  animation: rise .5s var(--ease) both;
+}
+.callout.info {
+  background: rgba(var(--forest-rgb), .09);
+  border-color: rgba(var(--forest-rgb), .3);
+}
+.callout.warn {
+  background: color-mix(in srgb, var(--brass) 13%, transparent);
+  border-color: color-mix(in srgb, var(--brass) 42%, transparent);
+}
+.callout-ic {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.callout-t {
+  margin: 0 0 4px;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+.callout-d {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.callout-d b {
+  color: var(--ink);
+}
+.brk {
+  display: grid;
+  grid-template-columns: 1.3fr repeat(4, 1fr);
+  gap: 8px 6px;
+  align-items: center;
+}
+.brk .h {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  text-align: center;
+  line-height: 1.3;
+}
+.brk .h.g {
+  color: var(--brass);
+}
+.brk .h.span2 {
+  grid-column: span 2;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 5px;
+  color: var(--ink-soft);
+}
+.brk .lbl {
+  min-width: 0;
+}
+.brk .lbl b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.brk .lbl span {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-faint);
+  line-height: 1.4;
+}
+.brk .delta {
+  justify-content: center;
+  width: 100%;
+  padding: 6px 2px;
+  font-size: 11.5px;
+}
+.brk-sep {
+  grid-column: 1/-1;
+  height: 1px;
+  background: var(--rule);
+}
+.brk-foot {
+  margin: 12px 0 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-faint);
+  line-height: 1.5;
+}
+.stat-figure {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  font-size: clamp(12px, 3.3vw, 16px);
+}
 
 </style>
 </head>
@@ -2318,13 +2468,23 @@ body.gold-mode .rep-val {
       </div>
     </div>
 
+    <div class="valbar" id="valBar">
+      <div class="seg seg-sm" id="valSeg">
+        <button data-v="nominal" class="on" onclick="setValMode('nominal')">Nominal</button>
+        <button data-v="real" onclick="setValMode('real')">Real value</button>
+      </div>
+      <label class="base-pick hidden" id="basePick"><span>Base</span><input type="month" id="baseMonth" onchange="setBaseMonth(this.value)"></label>
+      <p class="val-note" id="valNote"></p>
+    </div>
+
     <main>
       <section class="screen active" id="screen-home">
+        <div id="divBanner"></div>
         <div class="grid two">
           <div class="stackcol">
             <div class="card">
               <div class="hero-top">
-                <p class="eyebrow">Net cash flow</p>
+                <p class="eyebrow" id="heroEyebrow">Net cash flow</p>
                 <span id="sparkNet" class="spark"></span>
               </div>
               <h2 id="statNetFlow" class="hero-figure">0.00</h2>
@@ -2390,10 +2550,20 @@ body.gold-mode .rep-val {
       </section>
 
       <section class="screen" id="screen-insights">
+        <div id="divBannerIns"></div>
         <div class="card" style="margin-bottom:16px;">
           <div class="card-h"><h3>Period report</h3><span id="reportVs" class="muted text-xs"></span></div>
           <div id="reportRows"></div>
           <div id="reportTiles" class="tiles four"></div>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-h"><h3>Month &amp; year change</h3><span id="brkRef" class="muted text-xs"></span></div>
+          <div id="brkBox"></div>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-h"><h3>Nominal vs real spending</h3><span id="dualBase" class="muted text-xs"></span></div>
+          <div id="dualNote"></div>
+          <div class="chart-box hidden" id="dualBox"><canvas id="dualChart"></canvas></div>
         </div>
         <div class="card" id="goldCard" style="margin-bottom:16px;">
           <div class="card-h"><h3>Gold price &amp; inflation</h3><button class="link" onclick="openGold()">Edit prices</button></div>
@@ -2739,6 +2909,7 @@ function handleGlobalCurrencyChange() {
   document.getElementById("chartSecondaryUnitLabel").innerText = v === "GOLD" ? "ကျပ်သား" : v;
   document.getElementById("fltMin").placeholder = v === "GOLD" ? "Min ကျပ်" : "Min";
   document.getElementById("fltMax").placeholder = v === "GOLD" ? "Max ကျပ်" : "Max";
+  renderValUI();
   refreshAllViews();
 }
 function refreshAllViews() {
@@ -3785,7 +3956,7 @@ async function importData(event) {
       showToast(`Imported ${items.length} records`);
       adoptOrphanCategories();
       const groups = suggestMerges().length;
-      if (groups) askConfirm({ title: "Combine similar categories?", message: `${groups} group${groups === 1 ? "" : "s"} of similar categories found. Review and merge them now?`, ok: "Review", icon: "U0001F500" }).then((go) => {
+      if (groups) askConfirm({ title: "Combine similar categories?", message: `${groups} group${groups === 1 ? "" : "s"} of similar categories found. Review and merge them now?`, ok: "Review", icon: "🔀" }).then((go) => {
         if (go) openCats();
       });
     } catch (err) {
@@ -3845,7 +4016,7 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
-const APP_VERSION = "2.6.0";
+const APP_VERSION = "2.7.0";
 let _updateReady = false;
 let _pendingHash = null;
 document.getElementById("appVersion").textContent = "v" + APP_VERSION;
@@ -3940,7 +4111,7 @@ function signedMoney(n) {
 function txRow(e, selectable) {
   const income = (e.type || "expense") === "income";
   const raw = parseFloat(e.amount), src = e.currency || "USD";
-  const conv2 = valueIn(e);
+  const conv2 = nomIn(e);
   const sub = [e.description && e.description !== e.category ? esc(e.category) : "", src !== _globalDisplayCurrency ? formatCurrencyDisplay(raw, src) : "", goldSub(e)].filter(Boolean).join(" · ");
   const sel = selectable ? `<label class="tx-sel" onclick="event.stopPropagation()"><input type="checkbox" data-id="${esc(e.id)}" onclick="handleRowCheckboxClick()" class="row-checkbox"></label>` : "";
   return `<div class="tx" onclick="prepEdit('${esc(e.id)}')">${sel}${chip(e.category)}<div class="tx-main"><div class="tx-title">${esc(e.description || e.category)}</div><div class="tx-sub">${sub || esc(e.date)}</div></div><div class="tx-amt ${income ? "credit" : ""}">${income ? "+" : "−"}${formatCurrencyDisplay(conv2, _globalDisplayCurrency)}</div></div>`;
@@ -3976,7 +4147,7 @@ function renderLedgerTable(dataArray = _filteredData) {
     groups.get(e.date).push(e);
   });
   body.innerHTML = [...groups].map(([d, list]) => {
-    const net = list.reduce((a, e) => a + ((e.type || "expense") === "income" ? 1 : -1) * valueIn(e), 0);
+    const net = list.reduce((a, e) => a + ((e.type || "expense") === "income" ? 1 : -1) * nomIn(e), 0);
     return `<div class="day"><div class="day-h"><span>${dayLabel(d)}</span><span class="mono">${signedMoney(net)}</span></div><div class="card flush">${list.map((e) => txRow(e, true)).join("")}</div></div>`;
   }).join("");
   updatePaginationControls(total, start, end);
@@ -4015,6 +4186,7 @@ function showScreen(n) {
     renderHeatmap();
     renderTrend();
     renderGoldCard();
+    renderDual();
   });
   if (n === "tx") renderLedgerTable(_filteredData);
 }
@@ -4205,7 +4377,7 @@ async function removeCat(i) {
   const c = _categories[i];
   const n = _store.expenses.filter((e) => !e.deleted && e.category === c).length;
   if (n) {
-    const go = await askConfirm({ title: `"${c}" is in use`, message: `${n} transaction${n === 1 ? " uses" : "s use"} this category. Merge it into another category instead of deleting it.`, ok: "Merge…", icon: "U0001F500" });
+    const go = await askConfirm({ title: `"${c}" is in use`, message: `${n} transaction${n === 1 ? " uses" : "s use"} this category. Merge it into another category instead of deleting it.`, ok: "Merge…", icon: "🔀" });
     if (go) {
       _mergeMode = true;
       _mergeSel.clear();
@@ -4215,7 +4387,7 @@ async function removeCat(i) {
     }
     return;
   }
-  if (!await askConfirm({ title: `Delete "${c}"?`, message: "It will be removed from your category list.", ok: "Delete", danger: true, icon: "U0001F3F7️" })) return;
+  if (!await askConfirm({ title: `Delete "${c}"?`, message: "It will be removed from your category list.", ok: "Delete", danger: true, icon: "🏷️" })) return;
   _categories.splice(i, 1);
   saveCategories();
   renderCats();
@@ -4240,7 +4412,7 @@ function applyFilters() {
     if (_filters.type !== "all" && (e.type || "expense") !== _filters.type) return false;
     if (_filters.cat && e.category !== _filters.cat) return false;
     if (!isNaN(min) || !isNaN(max)) {
-      const v = conv(e);
+      const v = nomIn(e);
       if (!isNaN(min) && v < min) return false;
       if (!isNaN(max) && v > max) return false;
     }
@@ -4248,15 +4420,15 @@ function applyFilters() {
     return e.category.toLowerCase().includes(q) || (e.description || "").toLowerCase().includes(q) || String(e.amount).includes(q) || (e.currency || "").toLowerCase().includes(q) || e.date.includes(q);
   });
   if (_filters.sort === "old") list.sort((a, b) => a.date.localeCompare(b.date));
-  else if (_filters.sort === "big") list.sort((a, b) => conv(b) - conv(a));
-  else if (_filters.sort === "small") list.sort((a, b) => conv(a) - conv(b));
+  else if (_filters.sort === "big") list.sort((a, b) => nomIn(b) - nomIn(a));
+  else if (_filters.sort === "small") list.sort((a, b) => nomIn(a) - nomIn(b));
   _filteredData = list;
   _currentPage = 1;
   renderLedgerTable(_filteredData);
   const active = _filters.type !== "all" || _filters.cat || _filters.min !== "" || _filters.max !== "" || _filters.sort !== "new" || q;
   document.getElementById("fltClear").classList.toggle("hidden", !active);
   document.querySelectorAll("#typeChips button").forEach((b) => b.classList.toggle("active", b.dataset.t === _filters.type));
-  const net = list.reduce((a, e) => a + ((e.type || "expense") === "income" ? 1 : -1) * conv(e), 0);
+  const net = list.reduce((a, e) => a + ((e.type || "expense") === "income" ? 1 : -1) * nomIn(e), 0);
   document.getElementById("filterSummary").textContent = list.length ? `${list.length} of ${_activeWorkspaceData.length} transactions · net ${money(net)}` : "";
 }
 function setTypeFilter(t) {
@@ -4390,6 +4562,9 @@ function renderReports() {
   fc.innerHTML = prev && prev.exp > 0 ? `${deltaPill(cur.exp, prev.exp, false)}<span>spending vs ${esc(label)}</span>` : "";
   renderTrend();
   renderGoldCard();
+  renderDivergence();
+  renderBreakdown();
+  renderDual();
 }
 function renderTrend() {
   const cv = document.getElementById("trendChart");
@@ -4434,6 +4609,7 @@ function renderTrend() {
 new MutationObserver(() => {
   renderTrend();
   renderGoldCard();
+  renderDual();
 }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 let _dlgResolve = null;
 function askConfirm({ title, message, ok = "Confirm", danger = false, icon = "❓" }) {
@@ -4561,7 +4737,7 @@ async function performMerge(names, target) {
     title: `Merge into "${target}"?`,
     message: `${others.length || names.length} categor${(others.length || names.length) === 1 ? "y is" : "ies are"} combined and ${moving} transaction${moving === 1 ? "" : "s"} move${moving === 1 ? "s" : ""} to "${target}". This cannot be undone.`,
     ok: "Merge",
-    icon: "U0001F500"
+    icon: "🔀"
   });
   if (!ok) return;
   const now = Date.now(), meta = { ..._store.catMeta || {} };
@@ -4713,13 +4889,29 @@ function goldPriceFor(ym) {
   });
   return best.p;
 }
-function valueIn(e, cur = _globalDisplayCurrency) {
+function curYm() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+}
+function baseMonth() {
+  return localStorage.getItem("lc_base_month") || curYm();
+}
+function realFactor(e) {
+  const hist = goldPriceFor(String(e.date).slice(0, 7)), base = goldPriceFor(baseMonth());
+  return hist && base ? base / hist : 1;
+}
+function valueIn(e, cur) {
+  const c = cur || _globalDisplayCurrency;
   const raw = parseFloat(e.amount), src = e.currency || "USD";
-  if (cur === "GOLD") {
+  if (c === "GOLD") {
     const p = goldPriceFor(String(e.date).slice(0, 7));
     return p ? convertCurrency(raw, src, "MMK") / p : 0;
   }
-  return convertCurrency(raw, src, cur);
+  const v = convertCurrency(raw, src, c);
+  return !cur && _valMode === "real" ? v * realFactor(e) : v;
+}
+function nomIn(e) {
+  return valueIn(e, _globalDisplayCurrency);
 }
 function formatGold(v, compact) {
   const neg = v < 0, sign = neg ? "−" : "";
@@ -4826,7 +5018,7 @@ function saveGold() {
   showToast(`Saved ${monthLabel(m)}`);
 }
 async function deleteGold(k) {
-  const ok = await askConfirm({ title: `Delete ${monthLabel(k)}?`, message: "That month will use the latest earlier gold price instead.", ok: "Delete", danger: true, icon: "U0001FA99" });
+  const ok = await askConfirm({ title: `Delete ${monthLabel(k)}?`, message: "That month will use the latest earlier gold price instead.", ok: "Delete", danger: true, icon: "🪙" });
   if (!ok) return;
   _store.gold = { ..._store.gold || {}, [k]: { p: null, t: Date.now() } };
   commit();
@@ -4888,6 +5080,184 @@ window.addEventListener("DOMContentLoaded", () => {
     handleGlobalCurrencyChange();
   }
   renderGoldRow();
+});
+let _valMode = localStorage.getItem("lc_val_mode") === "real" ? "real" : "nominal";
+let dualChartInstance = null;
+document.body.dataset.screen = "home";
+function renderValUI() {
+  document.querySelectorAll("#valSeg button").forEach((b) => b.classList.toggle("on", b.dataset.v === _valMode));
+  document.getElementById("basePick").classList.toggle("hidden", _valMode !== "real");
+  document.getElementById("baseMonth").value = baseMonth();
+  const inGold = _globalDisplayCurrency === "GOLD";
+  document.getElementById("valNote").textContent = inGold ? "Gold display already measures real value." : _valMode === "real" ? `Every amount is re-expressed in ${monthLabel(baseMonth())} money using its own month’s gold price.` : "";
+  document.getElementById("heroEyebrow").textContent = _valMode === "real" && !inGold ? "Net cash flow · real value" : "Net cash flow";
+}
+function setValMode(m) {
+  if (m === "real" && !hasGold()) {
+    showToast("Add gold prices first.");
+    openGold();
+    return;
+  }
+  _valMode = m;
+  localStorage.setItem("lc_val_mode", m);
+  renderValUI();
+  refreshAllViews();
+}
+function setBaseMonth(v) {
+  if (!v) return;
+  localStorage.setItem("lc_base_month", v);
+  renderValUI();
+  refreshAllViews();
+}
+const curCode = () => _globalDisplayCurrency === "GOLD" ? "MMK" : _globalDisplayCurrency;
+const nomVal = (e) => valueIn(e, curCode());
+const goldVal = (e) => valueIn(e, "GOLD");
+const goldDec = (v) => Math.abs(v).toFixed(2) + " ကျပ်";
+function tot(list) {
+  const r = { ni: 0, ne: 0, gi: 0, ge: 0 };
+  list.forEach((e) => {
+    const inc = (e.type || "expense") === "income", n = nomVal(e), g = goldVal(e);
+    if (inc) {
+      r.ni += n;
+      r.gi += g;
+    } else {
+      r.ne += n;
+      r.ge += g;
+    }
+  });
+  return r;
+}
+function pctOf(cur, prev) {
+  return Math.abs(prev) > 0 ? (cur - prev) / Math.abs(prev) * 100 : null;
+}
+function signed1(d) {
+  return (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d).toFixed(1) + "%";
+}
+function pctPill(cur, prev, goodUp, enabled = true) {
+  const d = enabled ? pctOf(cur, prev) : null;
+  if (d === null) return '<span class="delta flat">–</span>';
+  if (Math.abs(d) < 0.05) return '<span class="delta flat">0.0%</span>';
+  return `<span class="delta ${(goodUp ? d > 0 : d < 0) ? "good" : "bad"}">${signed1(d)}</span>`;
+}
+function periodPair() {
+  const b = periodBounds();
+  if (!b) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const isCur = b.mode.startsWith("current");
+  const days = isCur ? Math.max(1, Math.round((today - b.s) / 864e5) + 1) : b.days;
+  let pe = b.pe;
+  if (isCur) {
+    const lim = new Date(b.ps);
+    lim.setDate(b.ps.getDate() + days - 1);
+    if (lim < pe) pe = lim;
+  }
+  const list = _data.filter((e) => e.date >= ymd(b.ps) && e.date <= ymd(pe));
+  const label = /month/.test(b.mode) ? b.ps.toLocaleString("default", { month: "long", year: "numeric" }) : /year/.test(b.mode) ? "Year " + b.ps.getFullYear() : ymd(b.ps) + " to " + ymd(b.pe);
+  return { b, list, label };
+}
+function divergenceHTML() {
+  if (!hasGold()) return "";
+  const pp = periodPair();
+  if (!pp) return "";
+  const cur = tot(_activeWorkspaceData || []), prev = tot(pp.list);
+  const n = pctOf(cur.ne, prev.ne), g = pctOf(cur.ge, prev.ge);
+  if (n === null || g === null || Math.abs(n) < 0.5 || Math.abs(g) < 0.5 || Math.sign(n) === Math.sign(g)) return "";
+  const cc = curCode(), up = n > 0;
+  return `<div class="callout ${up ? "info" : "warn"}"><span class="callout-ic">${up ? "💡" : "⚠️"}</span><div><p class="callout-t">${up ? "Spending is up in kyat, but down in real value" : "Spending is down in kyat, but up in real value"}</p><p class="callout-d">Nominal <b>${signed1(n)}</b> (${formatCurrencyDisplay(prev.ne, cc)} → ${formatCurrencyDisplay(cur.ne, cc)})<br>Gold <b>${signed1(g)}</b> (${goldDec(prev.ge)} → ${goldDec(cur.ge)}) · vs ${esc(pp.label)}</p></div></div>`;
+}
+function renderDivergence() {
+  const html = divergenceHTML();
+  ["divBanner", "divBannerIns"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  });
+}
+function shiftYm(k, d) {
+  const [y, m] = k.split("-").map(Number), t = new Date(y, m - 1 + d, 1);
+  return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0");
+}
+function monthTot(k) {
+  return tot(_data.filter((e) => String(e.date).slice(0, 7) === k));
+}
+function compactMoney(v) {
+  const sym = { USD: "$", MMK: "Ks ", THB: "฿", CNY: "¥" }[curCode()] || "";
+  return (v < 0 ? "−" : "") + sym + new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(Math.abs(v));
+}
+function renderBreakdown() {
+  const box = document.getElementById("brkBox");
+  if (!box) return;
+  const b = periodBounds();
+  let ref = b ? ymd(b.e).slice(0, 7) : curYm();
+  if (ref > curYm()) ref = curYm();
+  const pm = shiftYm(ref, -1), py = shiftYm(ref, -12);
+  const c = monthTot(ref), m = monthTot(pm), y = monthTot(py), gOn = hasGold();
+  document.getElementById("brkRef").textContent = monthLabel(ref);
+  const row = (name, cn, cg, mn, mg, yn, yg, up) => `<div class="lbl"><b>${name}</b><span>${compactMoney(cn)}</span><span>${gOn ? goldDec(cg) : ""}</span></div>${pctPill(cn, mn, up)}${pctPill(cg, mg, up, gOn)}${pctPill(cn, yn, up)}${pctPill(cg, yg, up, gOn)}`;
+  box.innerHTML = `<div class="brk"><span></span><span class="h span2">vs ${monthLabel(pm)}</span><span class="h span2">vs ${monthLabel(py)}</span><span></span><span class="h">Nominal</span><span class="h g">Gold</span><span class="h">Nominal</span><span class="h g">Gold</span><span class="brk-sep"></span>` + row("Income", c.ni, c.gi, m.ni, m.gi, y.ni, y.gi, true) + '<span class="brk-sep"></span>' + row("Expenses", c.ne, c.ge, m.ne, m.ge, y.ne, y.ge, false) + '<span class="brk-sep"></span>' + row("Net savings", c.ni - c.ne, c.gi - c.ge, m.ni - m.ne, m.gi - m.ge, y.ni - y.ne, y.gi - y.ge, true) + `</div><p class="brk-foot">${gOn ? "Gold columns value every transaction at its own month’s gold price, so they show the change in real purchasing power." : "Add monthly gold prices to see the gold (ကျပ်သား) columns."}</p>`;
+}
+function renderDual() {
+  const cv = document.getElementById("dualChart");
+  if (!cv) return;
+  const note = document.getElementById("dualNote"), box = document.getElementById("dualBox");
+  if (!hasGold()) {
+    note.innerHTML = '<div class="empty">Add monthly gold prices to compare nominal and real spending.</div>';
+    box.classList.add("hidden");
+    document.getElementById("dualBase").textContent = "";
+    if (dualChartInstance) {
+      dualChartInstance.destroy();
+      dualChartInstance = null;
+    }
+    return;
+  }
+  note.innerHTML = "";
+  box.classList.remove("hidden");
+  document.getElementById("dualBase").textContent = "in " + monthLabel(baseMonth()) + " money";
+  if (typeof Chart === "undefined" || !document.getElementById("screen-insights").classList.contains("active")) return;
+  const b = periodBounds();
+  let endKey = b ? ymd(b.e).slice(0, 7) : curYm();
+  if (endKey > curYm()) endKey = curYm();
+  const keys = [];
+  for (let i = 11; i >= 0; i--) keys.push(shiftYm(endKey, -i));
+  const base = goldPriceFor(baseMonth());
+  const nominal = keys.map(() => 0), real = keys.map(() => 0);
+  _data.forEach((e) => {
+    if ((e.type || "expense") === "income") return;
+    const i = keys.indexOf(String(e.date).slice(0, 7));
+    if (i < 0) return;
+    const n = nomVal(e);
+    nominal[i] += n;
+    real[i] += n * (base && goldPriceFor(keys[i]) ? base / goldPriceFor(keys[i]) : 1);
+  });
+  const dark = document.documentElement.classList.contains("dark");
+  const text = dark ? "#A3A9BA" : "#5A6072", grid = dark ? "#22252E" : "#E7E9EE", cc = curCode();
+  if (dualChartInstance) dualChartInstance.destroy();
+  dualChartInstance = new Chart(cv.getContext("2d"), {
+    type: "line",
+    data: { labels: keys.map((k) => (new Date(k + "-01T00:00:00")).toLocaleString("default", { month: "short" })), datasets: [
+      { label: "Nominal spending", data: nominal, borderColor: "#F0616D", backgroundColor: "#F0616D", tension: 0.3, pointRadius: 3, borderWidth: 2.5 },
+      { label: "Real spending (gold-adjusted)", data: real, borderColor: "#F5B83D", backgroundColor: "#F5B83D", tension: 0.3, pointRadius: 3, borderWidth: 2.5, borderDash: [] }
+    ] },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 700, easing: "easeOutQuart" },
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { position: "bottom", labels: { color: text, usePointStyle: true, boxWidth: 8, font: { family: CHART_FONT, weight: "600" } } },
+        tooltip: { callbacks: { label: (c) => c.dataset.label + ": " + formatCurrencyDisplay(c.parsed.y, cc) } }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: text, font: { family: CHART_FONT } } },
+        y: { beginAtZero: true, grid: { color: grid }, border: { display: false }, ticks: { color: text, font: { family: CHART_FONT }, callback: (v) => new Intl.NumberFormat(void 0, { notation: "compact" }).format(v) } }
+      }
+    }
+  });
+}
+window.addEventListener("DOMContentLoaded", () => {
+  if (_valMode === "real" && !hasGold()) _valMode = "nominal";
+  renderValUI();
+  if (_valMode === "real") refreshAllViews();
 });
 
 </script>
